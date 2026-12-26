@@ -14,20 +14,6 @@ import kotlinx.coroutines.launch
 object Capture {
     @Volatile var liveApi: QueueFlutterApi? = null
 
-    // Re-posted notifications (updates to the same message) are collapsed
-    // within two minutes. Only hashes are kept, never text.
-    private const val DEDUP_MS = 2 * 60 * 1000L
-    private val recent = LinkedHashMap<Int, Long>()
-
-    @Synchronized
-    private fun isRepeat(key: Int, now: Long): Boolean {
-        val it = recent.entries.iterator()
-        while (it.hasNext()) if (now - it.next().value > DEDUP_MS) it.remove()
-        if (recent.containsKey(key)) return true
-        recent[key] = now
-        return false
-    }
-
     fun gates(ctx: Context) = CaptureGates(GateConfigStore.load(ctx))
 
     /** Returns true when a row was queued. */
@@ -39,9 +25,12 @@ object Capture {
         body: String,
         receivedAt: Long = System.currentTimeMillis(),
         notify: Boolean = true,
+        origin: String? = null,
     ): Boolean {
-        val key = listOf(source, sender, packageName, body).hashCode()
-        if (source == "notification" && isRepeat(key, System.currentTimeMillis())) return false
+        // Repeat delivery of the very same posting is dropped by its stable
+        // identity. Identical text is never treated as proof of a repeat: two
+        // genuine payments can read exactly alike.
+        if (origin != null && !CaptureQueue.get(ctx).firstSight(origin)) return false
         CaptureQueue.get(ctx).enqueue(source, sender, packageName, body, receivedAt)
         if (notify) nudge(ctx)
         return true

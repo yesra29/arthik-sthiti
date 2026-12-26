@@ -7,7 +7,8 @@ import 'package:arthiq/platform/queue_api.g.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../domain/helpers.dart' show hdfcDebit250, hdfcDebit500, sbiCredit500;
+import '../domain/helpers.dart'
+    show gpay, gpayPaid250, hdfcDebit250, hdfcDebit500, sbiCredit500;
 import '../support/fake_queue.dart';
 
 const _debit250 = hdfcDebit250;
@@ -80,6 +81,36 @@ void main() {
     queue.pending[2] = item(2, 40000); // the same message, read as history
     await runIngestion(db, queue);
     expect(await allTxns(), hasLength(1));
+  });
+
+  group('notification capture', () {
+    // Same app, same text, same minute: indistinguishable by content.
+    const pkg = gpay;
+    const body = gpayPaid250;
+    QueueItem n(int id, int offsetMs) => QueueItem(
+      id: id,
+      source: 'notification',
+      packageName: pkg,
+      body: body,
+      receivedAt: base + offsetMs,
+    );
+
+    test('two genuine payments with identical text stay two', () async {
+      queue.pending[1] = n(1, 0);
+      queue.pending[2] = n(2, 20000); // separate postings, 20 s apart
+      await runIngestion(db, queue);
+      final txns = await allTxns();
+      expect(txns, hasLength(2));
+      expect(txns.map((t) => t.source).toSet(), {TxnSource.notification});
+    });
+
+    test('the same queue row delivered again adds nothing', () async {
+      queue.pending[1] = n(1, 0);
+      await runIngestion(db, queue);
+      queue.pending[1] = n(1, 0); // retry after a crash before the ack
+      await runIngestion(db, queue);
+      expect(await allTxns(), hasLength(1));
+    });
   });
 
   test('message text is blanked after the retention period only', () async {

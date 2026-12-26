@@ -37,6 +37,7 @@ class PaymentNotificationListener : NotificationListenerService() {
             packageName = sbn.packageName,
             body = body,
             receivedAt = sbn.postTime,
+            origin = NotificationIdentity.of(sbn.packageName, sbn.key, sbn.postTime),
         )
     }
 }
