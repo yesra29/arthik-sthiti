@@ -87,6 +87,7 @@ enum StatementProblem {
   scanned,
   unsupportedBank,
   noTransactions,
+  unclearLayout,
 }
 
 class StatementException implements Exception {
@@ -107,6 +108,9 @@ class StatementException implements Exception {
           'HDFC, ICICI, SBI, Axis and Kotak.',
     StatementProblem.noTransactions =>
       'No transactions could be read from this statement.',
+    StatementProblem.unclearLayout =>
+      'The table headings in this statement could not be matched to columns '
+          'with confidence, so nothing was imported.',
   };
 
   @override

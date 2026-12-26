@@ -11,6 +11,7 @@ ParsedStatement parseFixture(String name) {
 }
 
 void main() {
+  wrappedHeaderTests();
   // The five layouts below are SYNTHETIC: modelled on each bank's usual
   // column order, not copied from real statements.
   const banks = {
@@ -114,5 +115,87 @@ void main() {
     expect(parseStatementDate('05 Dec 2025'), DateTime(2025, 12, 5));
     expect(parseStatementDate('31/02/2025'), isNull);
     expect(parseStatementDate('hello'), isNull);
+  });
+}
+
+/// Headings that wrap onto several lines and other column arrangements.
+/// All fixtures are SYNTHETIC; none proves compatibility with a real bank.
+void wrappedHeaderTests() {
+  group('wrapped and rearranged headings (synthetic)', () {
+    final plain = parseFixture('hdfc');
+
+    for (final name in [
+      'hdfc_wrapped2',
+      'hdfc_wrapped3',
+      'hdfc_credit_first',
+    ]) {
+      test('$name reads the same transactions as the single-line heading', () {
+        final s = parseFixture(name);
+        expect(s.rows.length, plain.rows.length);
+        expect(s.skippedLines, 0);
+        expect(s.warnings, isEmpty);
+        expect(s.debitsMinor, plain.debitsMinor);
+        expect(s.creditsMinor, plain.creditsMinor);
+        expect(s.closingMinor, plain.closingMinor);
+        expect(s.rows.where((r) => r.balanceMismatch), isEmpty);
+        for (var i = 0; i < s.rows.length; i++) {
+          expect(s.rows[i].date, plain.rows[i].date);
+          expect(s.rows[i].isDebit, plain.rows[i].isDebit);
+          expect(s.rows[i].amountMinor, plain.rows[i].amountMinor);
+          expect(s.rows[i].ref, plain.rows[i].ref);
+          expect(s.rows[i].description, plain.rows[i].description);
+        }
+      });
+    }
+
+    test('a heading label under no column is flagged, not guessed', () {
+      expect(
+        () => parseFixture('hdfc_ambiguous'),
+        throwsA(
+          isA<StatementException>().having(
+            (e) => e.problem,
+            'problem',
+            StatementProblem.unclearLayout,
+          ),
+        ),
+      );
+    });
+
+    test('two columns with the same meaning are flagged, not guessed', () {
+      expect(
+        () => parseFixture('hdfc_duplicate_money'),
+        throwsA(
+          isA<StatementException>().having(
+            (e) => e.problem,
+            'problem',
+            StatementProblem.unclearLayout,
+          ),
+        ),
+      );
+    });
+
+    test('an unclear page is skipped with a warning; clear pages import', () {
+      String read(String n) =>
+          File('test/statement/fixtures/$n.txt').readAsStringSync();
+      final page1 = read('hdfc').split('\f').first;
+      final page2 = read('hdfc_ambiguous').split('\f').last;
+      final s = const StatementParser().parse(
+        pagesFromMonospace('$page1\f$page2'),
+      );
+      expect(s.rows, isNotEmpty);
+      expect(s.rows.length, lessThan(plain.rows.length));
+      expect(s.warnings.single, contains('Page 2'));
+    });
+
+    test('an unclear heading never turns data rows into transactions', () {
+      final text = File('test/statement/fixtures/hdfc_ambiguous.txt')
+          .readAsStringSync();
+      try {
+        final s = const StatementParser().parse(pagesFromMonospace(text));
+        expect(s.rows, isEmpty);
+      } on StatementException {
+        // expected
+      }
+    });
   });
 }

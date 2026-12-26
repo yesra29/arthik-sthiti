@@ -87,7 +87,23 @@ _Col? _classify(String raw) {
   return null;
 }
 
+/// Columns that must appear at most once; a repeat means the headings were
+/// not understood, and guessing which one is meant would risk silently
+/// mixing up money columns.
+const _uniqueCols = [
+  _Col.debit,
+  _Col.credit,
+  _Col.amount,
+  _Col.balance,
+  _Col.desc,
+];
+
+/// Set while detecting when a heading line was recognised but its columns
+/// could not be assigned with confidence.
+bool _lastHeaderAmbiguous = false;
+
 _Header? _detectHeader(TextLine line) {
+  _lastHeaderAmbiguous = false;
   if (line.cells.length < 4) return null;
   final cols = <(_Col, Cell)>[];
   var known = 0;
@@ -108,8 +124,78 @@ _Header? _detectHeader(TextLine line) {
       h.has(_Col.balance) ||
       h.has(_Col.amount) ||
       (h.has(_Col.debit) && h.has(_Col.credit));
-  if (known >= 4 && h.has(_Col.date) && h.has(_Col.desc) && hasMoney) return h;
+  if (known >= 4 && h.has(_Col.date) && h.has(_Col.desc) && hasMoney) {
+    for (final u in _uniqueCols) {
+      if (cols.where((e) => e.$1 == u).length > 1) {
+        _lastHeaderAmbiguous = true;
+        return null;
+      }
+    }
+    return h;
+  }
   return null;
+}
+
+/// A heading whose labels wrap onto the following one or two lines, e.g.
+/// "Withdrawal" over "Amt.". Each continuation cell must sit under exactly
+/// one cell of the first line; a cell that spans two columns, or sits under
+/// none, makes the layout ambiguous and the heading is not used.
+class _Wrapped {
+  _Wrapped(this.header, this.extraLines, {this.ambiguous = false});
+  final _Header? header;
+  final int extraLines;
+  final bool ambiguous;
+}
+
+bool _looksLikeData(TextLine l) => l.cells.any(
+  (c) => parseStatementDate(c.text) != null || _readAmount(c.text) != null,
+);
+
+_Wrapped? _detectWrappedHeader(List<TextLine> lines, int i) {
+  final first = lines[i];
+  if (first.cells.length < 4 || _looksLikeData(first)) return null;
+  final known = first.cells.map((c) => _classify(c.text)).whereType<_Col>();
+  if (known.toSet().length < 2) return null; // not heading-like at all
+  var ambiguous = false;
+  _Wrapped? found;
+  for (var extra = 1; extra <= 2 && i + extra < lines.length; extra++) {
+    final next = lines[i + extra];
+    if (next.isEmpty || _looksLikeData(next)) break;
+    // Merge lines i..i+extra column by column.
+    final texts = [for (final c in first.cells) c.text];
+    final x0 = [for (final c in first.cells) c.x0];
+    final x1 = [for (final c in first.cells) c.x1];
+    var ok = true;
+    for (var k = 1; k <= extra && ok; k++) {
+      for (final c in lines[i + k].cells) {
+        final hits = [
+          for (var j = 0; j < first.cells.length; j++)
+            if (c.x0 < first.cells[j].x1 && c.x1 > first.cells[j].x0) j,
+        ];
+        if (hits.length != 1) {
+          ok = false;
+          ambiguous = true;
+          break;
+        }
+        final j = hits.single;
+        texts[j] = '${texts[j]} ${c.text}';
+        if (c.x0 < x0[j]) x0[j] = c.x0;
+        if (c.x1 > x1[j]) x1[j] = c.x1;
+      }
+    }
+    if (!ok) break;
+    final merged = TextLine([
+      for (var j = 0; j < texts.length; j++) Cell(texts[j], x0[j], x1[j]),
+    ]);
+    final h = _detectHeader(merged);
+    if (h != null) {
+      found = _Wrapped(h, extra);
+    } else if (_lastHeaderAmbiguous) {
+      ambiguous = true;
+    }
+  }
+  if (found != null) return found;
+  return ambiguous ? _Wrapped(null, 0, ambiguous: true) : null;
 }
 
 final RegExp _amountRe = RegExp(
@@ -204,7 +290,10 @@ class StatementParser {
     int? prevBalance;
     int? opening;
 
+    final unclearPages = <int>{};
+    var pageNo = 0;
     for (final page in pages) {
+      pageNo++;
       _Header? header;
       _Pending? cur;
       var inTable = false;
@@ -225,9 +314,36 @@ class StatementParser {
         if (row.balanceMinor != null) prevBalance = row.balanceMinor;
       }
 
-      for (final line in page.lines) {
-        final h = _detectHeader(line);
+      var skipLines = 0;
+      for (var li = 0; li < page.lines.length; li++) {
+        if (skipLines > 0) {
+          skipLines--;
+          continue;
+        }
+        final line = page.lines[li];
+        // A heading that wraps is read first, so that e.g. "Closing" over
+        // "Balance" is one column. If its wrapping is ambiguous, a heading
+        // that is complete on one line is still used as before.
+        var h = _detectHeader(line);
+        final single = h;
+        var unclear = _lastHeaderAmbiguous;
+        if (!unclear) {
+          final w = _detectWrappedHeader(page.lines, li);
+          if (w != null && w.header != null) {
+            h = w.header;
+            skipLines = w.extraLines;
+          } else if (w != null && w.ambiguous && single == null) {
+            unclear = true;
+          }
+        }
+        if (h == null && unclear) {
+          flush();
+          inTable = false;
+          unclearPages.add(pageNo);
+          continue;
+        }
         if (h != null) {
+          unclearPages.remove(pageNo);
           flush();
           header = h;
           inTable = true;
@@ -257,7 +373,17 @@ class StatementParser {
     }
 
     if (rows.isEmpty) {
-      throw const StatementException(StatementProblem.noTransactions);
+      throw StatementException(
+        unclearPages.isEmpty
+            ? StatementProblem.noTransactions
+            : StatementProblem.unclearLayout,
+      );
+    }
+    for (final n in unclearPages.toList()..sort()) {
+      warnings.add(
+        'Page $n has a table heading Arthiq could not read with confidence, '
+        'so that page was not imported.',
+      );
     }
     if (skipped > 0) {
       warnings.add(
