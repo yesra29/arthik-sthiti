@@ -77,6 +77,11 @@ android {
     buildTypes {
         release {
             // Signing is attached per flavour below, once the flavours exist.
+            // R8 stays on. The rules file keeps one constructor WorkManager needs.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 
