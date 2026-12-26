@@ -14,6 +14,7 @@ import '../../ui/theme.dart';
 import '../accounts/account_form.dart';
 import '../consent/capture_disclosure.dart';
 import '../accounts/accounts_page.dart';
+import '../statement/statement_import_page.dart';
 import '../transactions/txn_detail_page.dart';
 import '../transactions/txn_editor.dart';
 import 'month_header.dart';
@@ -121,6 +122,18 @@ class HomePage extends ConsumerWidget {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          IconButton(
+                            key: Key('home-import-statement'),
+                            tooltip: 'Import bank statement (PDF)',
+                            visualDensity: VisualDensity.compact,
+                            icon: Icon(Icons.upload_file, color: forest),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => StatementImportPage(),
+                              ),
+                            ),
+                          ),
                           InkWell(
                             borderRadius: BorderRadius.circular(999.r),
                             onTap: () => showTxnEditor(context, ref),

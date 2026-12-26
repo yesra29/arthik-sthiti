@@ -13,6 +13,7 @@ import '../consent/capture_disclosure.dart';
 import '../currency/currency_picker.dart';
 import '../currency/exchange_rates_page.dart';
 import '../statement/statement_import_page.dart';
+import 'background_capture_help_page.dart';
 import '../lock/lock_gate.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -193,6 +194,22 @@ class SettingsPage extends ConsumerWidget {
                   },
                 ),
             ],
+            ListTile(
+              key: Key('background-help'),
+              leading: Icon(Icons.battery_saver_outlined),
+              title: Text('Background capture help'),
+              subtitle: Text(
+                'Optional steps if payments go missing, including Samsung '
+                'battery settings.',
+              ),
+              trailing: Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => BackgroundCaptureHelpPage(),
+                ),
+              ),
+            ),
             ListTile(
               leading: Icon(Icons.hourglass_empty),
               title: Text('Waiting to process'),
