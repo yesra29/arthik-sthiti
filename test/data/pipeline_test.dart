@@ -63,6 +63,50 @@ void main() {
     expect((await DriftRawEventRepository(db).unprocessed()), isEmpty);
   });
 
+  test('backfill re-reading a live-captured SMS adds no duplicate', () async {
+    const body = 'Rs.99.00 debited from a/c XX1234 on 12-12-25 at CHAI POINT';
+    final at = DateTime.now()
+        .subtract(const Duration(days: 3))
+        .millisecondsSinceEpoch;
+    QueueItem item(int id, int offsetMs) => QueueItem(
+      id: id,
+      source: 'sms',
+      sender: 'AX-HDFCBK-S',
+      body: body,
+      receivedAt: at + offsetMs,
+    );
+    queue.pending[1] = item(1, 0);
+    await runIngestion(db, queue);
+    queue.pending[2] = item(2, 40000); // the same message, read as history
+    await runIngestion(db, queue);
+    expect(await allTxns(), hasLength(1));
+  });
+
+  test('message text is blanked after the retention period only', () async {
+    final old = DateTime.now().subtract(const Duration(days: 120));
+    final fresh = DateTime.now().subtract(const Duration(days: 5));
+    queue.pending[1] = QueueItem(
+      id: 1,
+      source: 'sms',
+      sender: 'AX-HDFCBK-S',
+      body: _debit250,
+      receivedAt: old.millisecondsSinceEpoch,
+    );
+    queue.pending[2] = QueueItem(
+      id: 2,
+      source: 'sms',
+      sender: 'AX-HDFCBK-S',
+      body: hdfcDebit500,
+      receivedAt: fresh.millisecondsSinceEpoch,
+    );
+    await runIngestion(db, queue);
+    final rows = await db.select(db.rawEvents).get();
+    final byQueue = {for (final r in rows) r.queueId: r.body};
+    expect(byQueue[1], isEmpty);
+    expect(byQueue[2], isNotEmpty);
+    expect(await allTxns(), hasLength(2));
+  });
+
   test('running twice, or replaying the queue, never duplicates', () async {
     add(1, _debit250);
     await importQueue(db, queue, simulateCrashBeforeAck: true);

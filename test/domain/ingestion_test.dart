@@ -171,6 +171,26 @@ void main() {
       expect(env.txns.snapshot().length, 2);
     });
 
+    test('the same SMS read again (live, then history backfill) is not a second payment', () async {
+      final env = makeEnv();
+      const body = 'Rs.99.00 debited from a/c XX1234 on 12-12-25 at CHAI POINT';
+      await env.ingest(smsEvent('AX-HDFCBK-S', body, t0));
+      final again = await env.ingest(
+        smsEvent('AX-HDFCBK-S', body, t0 + const Duration(seconds: 40)),
+      );
+      expect(again.kind, IngestionKind.alreadyProcessed);
+      expect(env.txns.snapshot(), hasLength(1));
+      expect(env.raw.snapshot().every((e) => e.processed), isTrue);
+    });
+
+    test('identical SMS text far apart in time is a new payment', () async {
+      final env = makeEnv();
+      const body = 'Rs.99.00 debited from a/c XX1234 on 12-12-25 at CHAI POINT';
+      await env.ingest(smsEvent('AX-HDFCBK-S', body, t0));
+      await env.ingest(smsEvent('AX-HDFCBK-S', body, t0 + min * 30));
+      expect(env.txns.snapshot(), hasLength(2));
+    });
+
     test('same payment outside the window is a new Txn', () async {
       final env = makeEnv();
       await env.ingest(smsEvent('AX-HDFCBK-S', hdfcDebit250, t0));

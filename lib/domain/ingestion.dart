@@ -106,6 +106,15 @@ class IngestionService {
       return const IngestionOutcome(IngestionKind.notATransaction);
     }
 
+    // The same SMS can reach us twice: live, and again through the history
+    // backfill. Without a reference number the matcher would call these two
+    // payments, so an identical message from the same sender at (nearly)
+    // the same time is recognised here as a re-read of the first one.
+    if (await _isReread(event)) {
+      await _done(event);
+      return const IngestionOutcome(IngestionKind.alreadyProcessed);
+    }
+
     final accounts = await _accounts.all();
     final match = AccountMapper(
       accounts: accounts,
@@ -202,6 +211,26 @@ class IngestionService {
     final saved = await _txns.insert(incoming);
     await _done(event);
     return IngestionOutcome(IngestionKind.created, saved.id);
+  }
+
+  static const Duration _rereadWindow = Duration(minutes: 2);
+
+  Future<bool> _isReread(RawEvent e) async {
+    if (e.source != RawEventSource.sms || e.body.isEmpty) return false;
+    final id = e.id;
+    if (id == null) return false;
+    final peers = await _raw.receivedBetween(
+      e.receivedAt.subtract(_rereadWindow),
+      e.receivedAt.add(_rereadWindow),
+    );
+    return peers.any(
+      (p) =>
+          p.id != null &&
+          p.id! < id &&
+          p.source == RawEventSource.sms &&
+          p.sender == e.sender &&
+          p.body == e.body,
+    );
   }
 
   Txn _older(Txn a, Txn b) {

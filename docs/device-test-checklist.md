@@ -1,114 +1,437 @@
-# Real-device test checklist
+# Real-device test plan: Samsung Android phone
 
-Status of every item below: **NOT YET RUN on a physical device.** Everything
-in this app has so far been verified only by automated tests on a Linux
-machine (Dart, Drift, widget flows, Kotlin gate unit tests, release builds
-and merged-manifest inspection). Tick an item only after doing it on real
-hardware, and record the device model, Android version and build flavour.
+**Status of every test below: NOT YET RUN on a physical device.** Until you run
+them, the only evidence for the app is automated: Dart and Kotlin unit/widget
+tests, release builds, and inspection of the built manifests. Nothing here may
+be described as "device-verified" until you record a result in section 15.
 
-Test on at least one stock-Android device (Pixel) and one device with an
-aggressive battery manager (Xiaomi, Oppo, Vivo or Samsung). Use synthetic or
-your own messages; never paste real statements or messages into bug reports.
+## 0. Ground rules
 
-Builds: `store` (`dev.arthiq.arthiq`) and `full` (`dev.arthiq.arthiq.full`) must
-behave identically; repeat the capture sections on both.
+- Use your own accounts. Small real payments (INR 1 to 10) are enough.
+- Never paste real SMS text, account numbers or statements into bug reports or
+  screenshots you share. Black them out, or describe the message instead.
+- Build under test: record **flavour** (`store` = `dev.arthiq.arthiq`, `full` =
+  `dev.arthiq.arthiq.full`), version, Android/One UI version and phone model.
+- Both flavours must behave identically; run sections 3 to 8 on `full` first
+  (it installs side by side with `store`), then repeat T-SMS-01 and T-NOT-01 on
+  `store` to confirm parity.
+- A test **passes** only if every "Expected" line holds. Any "Fail if" line is a
+  defect: stop, capture the evidence, and note the test id.
 
-## 1. Incoming bank SMS capture
-- [ ] Fresh install, onboarding: the SMS disclosure appears before the system
-      permission prompt; "Agree and continue" is required.
-- [ ] Grant SMS permission. Send yourself a bank-style debit SMS from an
-      allow-listed sender: a transaction appears without any confirmation step.
-- [ ] A credit SMS appears as income.
-- [ ] An OTP / verification SMS is NOT stored (check transactions and capture
-      counts).
-- [ ] A promotional SMS, a due reminder and a failed-payment SMS are NOT stored.
-- [ ] SMS from a non-allow-listed sender is NOT stored.
-- [ ] Deny SMS permission: the app still works; notification capture and manual
-      entry remain available.
-- [ ] Backfill (last 3 months) imports plausible transactions once and does not
-      duplicate on a second run.
-- [ ] Google Messages / Samsung Messages notifications do NOT create
-      transactions (messaging apps are not a notification source).
+### Evidence you can collect without a computer
+Screenshot or screen-record (swipe down > Screen recorder) the result screens.
+Keep the time visible. Note the clock time of each action.
 
-## 2. Bank and payment app notification capture
-- [ ] Grant notification access through the disclosure flow.
-- [ ] A notification from an allow-listed payment app (UPI) is captured.
-- [ ] A notification from an allow-listed bank app is captured.
-- [ ] A notification from a non-listed app is ignored.
-- [ ] Revoking notification access in system settings is reflected in the
-      Settings status dot.
-- [ ] Notification text never appears in `adb logcat` (check for message bodies).
+### Evidence with a computer (optional, recommended)
+USB debugging on (Settings > About phone > Software information > tap Build
+number 7 times; then Settings > Developer options > USB debugging), `adb`
+installed, then:
 
-## 3. Background WorkManager execution
-- [ ] With the app swiped away, send a bank SMS; after it is delivered, open the
-      app: the transaction is present.
-- [ ] Without opening the app, wait for the drain worker (and/or trigger it) and
-      confirm the row is imported in the background (`adb shell dumpsys jobscheduler`
-      or WorkManager inspector).
-- [ ] Queue rows are removed only after import (kill the app mid-import; on the
-      next run nothing is lost and nothing is doubled).
+```bash
+adb logcat -c                      # clear before a test
+adb logcat -d > logcat.txt         # save after it
+adb shell dumpsys jobscheduler | grep -A8 dev.arthiq     # WorkManager jobs
+adb shell dumpsys notification | grep -i arthiq          # listener binding
+adb shell dumpsys deviceidle | head -30                  # Doze state
+```
 
-## 4. Headless Flutter engine
-- [ ] The drain worker starts the `ingestMain` entrypoint with the app not
-      running, completes, and the process exits without crashing.
-- [ ] No crash or ANR in `adb logcat` while the headless engine runs; memory use
-      stays reasonable.
-- [ ] Opening the UI while the worker runs does not corrupt or lock the database.
+Search `logcat.txt` for the **amount, the merchant, the account digits and the
+message text you used**. None of them may appear (see T-PRIV-01).
 
-## 5. Native capture queue and database persistence
-- [ ] Captured items survive: app swipe-away, device reboot, low-memory kill.
-- [ ] After a reboot with no app launch, new messages are still queued and later
-      imported (BOOT_COMPLETED behaviour).
-- [ ] Force-stop the app: messages that arrive while force-stopped are NOT
-      delivered by Android (expected). Confirm the app recovers normally when
-      next opened.
-- [ ] Data survives an app update (install a newer build over the old one);
-      database migration from the previous schema version succeeds.
-- [ ] Uninstall removes all data; nothing is left on shared storage.
+## 1. Install and permissions on a Samsung phone (read first)
 
-## 6. Duplicate detection
-- [ ] The same transaction arriving as SMS and as a notification produces ONE
-      transaction (merged).
-- [ ] Two genuinely separate payments of the same amount at different times are
-      both kept.
-- [ ] A transfer between two of your own accounts is excluded from income and
-      spend.
-- [ ] Re-delivering the same SMS does not duplicate it.
+1. **Sideloaded APK:** allow "Install unknown apps" for your file manager or
+   browser. Google Play Protect may warn about an unknown app: choose "Install
+   anyway" (it is your own build).
+2. **Restricted settings (Android 13+, One UI 5+).** A sideloaded app is
+   blocked from Notification access and may be blocked from SMS permission
+   until you allow it: Settings > Apps > Arthiq > top-right (three dots) >
+   **Allow restricted settings**, then grant the permission. If the toggle is
+   greyed out, this is why. Note whether you had to do this (it will not apply
+   to a Play install).
+3. **Notification access:** Settings > Notifications > Advanced settings >
+   Device & app notifications (wording varies by One UI version) > Arthiq.
+4. **Samsung Messages / Google Messages:** note which is your default SMS app.
+   Arthiq must work with either.
+5. Do **not** change battery settings yet. T-BAT tests start from the default.
 
-## 7. Battery optimisation and restart behaviour
-- [ ] With battery optimisation ON (default), capture still works while the
-      device is idle (Doze) at least for SMS; note delays for background import.
-- [ ] On the OEM-battery-manager device: with auto-start disabled, note whether
-      capture stops; document the steps needed to keep it working.
-- [ ] Restart the phone; capture works without opening the app (see 5).
-- [ ] App lock: with lock enabled, the app locks on resume; capture still works
-      while locked.
+## 2. Test data you can create safely
 
-## 8. PDF import and currency calculations
-- [ ] Settings > Statements > Import bank statement opens the system picker; no
-      storage permission is requested.
-- [ ] A real text-based statement from each bank you hold (HDFC, ICICI, SBI,
-      Axis, Kotak). **Layouts are only tested against synthetic fixtures.**
-      Record for each: parsed? row count correct? reconciliation line matches?
-      Do not claim a bank as supported until this passes.
-- [ ] A password-protected statement: wrong password message, then correct
-      password opens it (this path has no automated test with a real encrypted
-      file).
-- [ ] A scanned / image-only PDF: clear "cannot be read" message, nothing stored.
-- [ ] A PDF larger than 25 MB is refused.
-- [ ] Statement that does not state a currency forces a confirmation.
-- [ ] Import twice: the second import adds nothing.
-- [ ] A statement row matching an earlier SMS transaction is merged into it, not
-      duplicated; a row matching a manually added transaction is offered as a
-      possible duplicate and skipped unless ticked.
-- [ ] Cancel at the preview: nothing stored. Kill the app mid-import: no partial
-      data.
-- [ ] No PDF copy remains on the device afterwards (check app cache and
-      `/sdcard` for stray files).
-- [ ] Currencies: set a preferred currency; add a manual exchange rate; a
-      foreign transaction shows its original amount and the converted amount;
-      totals match a hand calculation. A transaction with no rate is reported
-      as unconverted and excluded from totals. Adding a later rate does not
-      change earlier stored conversions. An ambiguous `$` message asks for
-      confirmation and is excluded until confirmed.
-- [ ] Airplane mode: everything above still works (the app needs no network).
+- **Real bank SMS and payment-app notification:** make a UPI payment of INR 1 to
+  yourself or a friend from an account Arthiq knows. This produces a real bank
+  SMS (debit) and a notification from the payment app. Receive INR 1 for a
+  credit.
+- **Account setup in Arthiq first:** add the account with the right last 4
+  digits and bank before testing capture.
+- **No real SMS available for a case?** Use a **debug build** (`flutter run
+  --flavor full` or `flutter build apk --debug --flavor full`) and inject a
+  synthetic bank SMS, where the gates still apply:
+
+```bash
+adb shell am broadcast -a dev.arthiq.arthiq.DEBUG_INJECT \
+  -n dev.arthiq.arthiq.full/dev.arthiq.arthiq.DebugInjectReceiver \
+  --es body "Rs.250.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)"
+```
+
+  Injection exists only in debug builds. A release build cannot be injected;
+  use real messages there. Sender headers cannot be spoofed from a normal phone.
+
+## 3. SMS capture
+
+### T-SMS-01 Live debit SMS (app running)
+1. Open Arthiq. Pay INR 1 by UPI from an added account.
+2. Wait for the bank SMS. Return to Arthiq.
+
+Expected: one new debit of INR 1.00 on the right account, no prompt asking you
+to confirm it, category/merchant plausible, within about 1 minute of the SMS.
+Fail if: nothing appears after 5 minutes; wrong account; two transactions;
+the amount differs.
+Evidence: screenshot of the transaction detail; time of SMS vs time shown.
+
+### T-SMS-02 Live SMS with the app swiped away
+1. Recent apps > swipe Arthiq away (do not Force stop).
+2. Trigger a debit. Do not open Arthiq for 5 minutes.
+3. Open Arthiq.
+
+Expected: the transaction is there, and Settings > "Waiting to process" is 0
+(or drops to 0 within seconds of opening).
+Fail if: the transaction is missing; the "Waiting to process" count stays above
+0 after 1 minute.
+Evidence: screenshots before and after; `dumpsys jobscheduler` (optional).
+
+### T-SMS-03 Credit SMS
+Receive INR 1. Expected: credit of INR 1.00 counted as income. Fail if it is
+recorded as spending.
+
+### T-SMS-04 Messages that must NOT be captured
+Cause or find each: an OTP SMS from your bank (e.g. login), a promotional bank
+SMS, a "payment due" reminder, a failed/declined payment, an SMS from an
+ordinary phone number that contains "Rs 500 debited".
+Expected: **no transaction** for any of them; no OTP digits appear anywhere in
+the app.
+Fail if: any appears as a transaction, or an OTP is visible in any screen.
+Evidence: transactions list screenshot after each.
+
+### T-SMS-05 SMS permission denied
+Deny SMS permission when asked (or revoke it in Settings > Apps > Arthiq >
+Permissions). Expected: app still opens; manual add works; Settings shows SMS
+capture as not granted; notification capture still works. Fail if: crash or a
+nag loop.
+
+### T-SMS-06 Messaging-app notifications are ignored
+With notification access on, receive a bank SMS while Samsung/Google Messages
+shows a notification. Expected: exactly one transaction (from the SMS), none
+from the messaging-app notification. Fail if two transactions or a transaction
+that appears only through the Messages notification.
+
+## 4. Notification capture
+
+### T-NOT-01 Payment app notification
+Grant notification access (disclosure screen first). Pay INR 1 in an allow-listed
+payment app (Google Pay, PhonePe, Paytm, BHIM, CRED). Expected: the payment is
+captured; when the bank SMS also arrives it **merges into the same
+transaction** (T-DUP-01), merchant name preferred from the app.
+Fail if: nothing captured; the notification text is stored for an app that is
+not allow-listed.
+
+### T-NOT-02 Non-listed app is not read
+Receive a notification from an app not in the list (e.g. a chat app message
+containing "Rs 100 debited"). Expected: no transaction.
+
+### T-NOT-03 Access revoked / re-granted
+Turn Arthiq's notification access off in system settings. Expected: Arthiq
+Settings shows access disabled. Turn it back on: capture resumes without
+restarting the phone. Fail if the listener never reconnects.
+
+### T-NOT-04 Bank app notification
+If you use an allow-listed bank app (HDFC, SBI YONO, iMobile, Axis, Kotak),
+make a payment and confirm capture as in T-NOT-01.
+
+## 5. Historical SMS backfill
+
+### T-BF-01 First backfill
+Settings > "Import last 3 months of bank SMS".
+Expected: a message such as "Queued N messages"; shortly after, transactions
+appear dated with the **original SMS dates** (not today); only transactions
+(no OTP/promo) are added; totals plausible. Count N against a manual count of
+bank debit/credit SMS in your inbox for a sample week.
+Fail if: dates are all today; OTPs or promos imported; the app freezes for more
+than 30 seconds; crash.
+Evidence: screenshots of the snackbar and a month list; your manual count.
+
+### T-BF-02 Backfill twice
+Run T-BF-01 again immediately.
+Expected: **no new transactions**, no doubled totals (a re-read of the same
+message is recognised).
+Fail if: any count increases. This is the most important backfill test.
+
+### T-BF-03 Backfill after live capture
+Make a payment (T-SMS-01) first, then run the backfill.
+Expected: the live transaction is still a single transaction.
+Fail if: it now appears twice.
+
+### T-BF-04 Messages older than 3 months are not imported.
+
+## 6. Duplicate handling
+
+### T-DUP-01 SMS + payment-app notification = one transaction
+Pay INR 1 in a payment app. Expected: one transaction (not two) once both the
+notification and the bank SMS have arrived; it carries the merchant from the app
+and the account from the SMS.
+
+### T-DUP-02 Two real, identical payments
+Pay INR 1 to the same payee twice, 5 or more minutes apart, with separate bank
+SMS. Expected: two transactions. Fail if merged into one.
+
+### T-DUP-03 Re-posted notification
+Some apps update their notification. Expected: still one transaction.
+
+### T-DUP-04 Manual vs captured
+Add a manual INR 1 transaction, then make a real INR 1 payment at about the
+same time. Note what happens (manual entries are not merged automatically);
+record it as an observation, not a failure.
+
+## 7. Transfers and refunds
+
+### T-XFER-01 Transfer between your own accounts
+Add two accounts (A and B). Move INR 1 from A to B by UPI/IMPS. Expected: a
+single **transfer** A -> B; excluded from both income and spending totals.
+Fail if it counts as spend plus income, or leaves a lone debit and a lone
+credit.
+
+### T-XFER-02 Credit-card bill payment
+Pay your credit card bill (any amount you choose) from a bank account.
+Observation only: record whether Arthiq treats it as spending (expected: debit)
+and whether the card's credit SMS appears. Do not fail the test on this.
+
+### T-REF-01 Refund
+Get a small refund (or ask a friend to send you INR 1 back for a payment you
+made). Expected today: the refund appears as a **credit/income** and is NOT
+netted against the original spend. If you see anything else, note it. This is
+current behaviour, not a regression.
+
+## 8. WorkManager and background execution
+
+### T-BG-01 Background import with app closed
+Swipe Arthiq away. Trigger a debit (SMS). Keep the screen off for 2 minutes. Do
+not open the app. Then check via Settings > Battery (Arthiq background usage)
+or, with adb, `dumpsys jobscheduler`.
+Expected: the job `arthiq-drain` ran or is scheduled; opening the app shows the
+transaction with "Waiting to process" at 0.
+Fail if: the app crashed in the background (look for a crash notification);
+the queue is stuck above 0 after opening.
+
+### T-BG-02 Headless engine does not crash
+With adb, `adb logcat -d | grep -iE "FATAL|AndroidRuntime|arthiq"` after T-BG-01.
+Expected: no FATAL EXCEPTION for `dev.arthiq.arthiq*`.
+
+### T-BG-03 Foreground and background import together
+Receive an SMS while the app is open and in the foreground. Expected: one
+transaction, no duplicate, no error message.
+
+### T-BG-04 Interrupted import
+Receive three SMS in quick succession, then immediately swipe the app away.
+Open it later. Expected: three transactions, no duplicates, no missing ones.
+
+## 9. Reboot recovery
+
+### T-REB-01 Data survives restart
+Note the transaction count and a total. Restart the phone, open Arthiq.
+Expected: identical data; app lock (if enabled) asks for authentication.
+
+### T-REB-02 Capture without opening the app after reboot
+Restart the phone. **Do not open Arthiq.** Receive a debit SMS. Wait 5 minutes,
+then open Arthiq.
+Expected: the transaction is present.
+Fail if: missing. Then check whether notification access is still enabled
+(T-NOT-03) and report.
+
+### T-REB-03 Force stop
+Settings > Apps > Arthiq > Force stop. Receive a debit SMS. Open Arthiq.
+Expected by Android design: **the SMS received while force-stopped is not
+delivered** to Arthiq; the app runs normally afterwards and later messages are
+captured. This is a platform limit, not a defect. Record what happened.
+
+## 10. Battery optimisation restrictions (Samsung)
+
+Samsung may put unused apps to sleep. Test the default first, then the
+restricted states, then the recommended one.
+
+| Step | Setting (Settings > Battery > Background usage limits) |
+|---|---|
+| B0 | Defaults. Note whether "Put unused apps to sleep" is on. |
+| B1 | Add Arthiq to "Sleeping apps". |
+| B2 | Add Arthiq to "Deep sleeping apps". |
+| B3 | Remove it from both and set it to "Never sleeping apps". |
+| B4 | Settings > Apps > Arthiq > Battery: choose "Restricted", then "Unrestricted". |
+
+For each step: swipe the app away, wait 15 minutes with the screen off (longer,
+e.g. overnight, is better), trigger one debit SMS, then wait 5 minutes and open
+Arthiq.
+
+Record per step: captured at all (SMS)? imported before opening (check
+"Waiting to process" on opening: 0 right away means the background worker ran)?
+notification capture still working?
+Expected on B0 and B3/B4-unrestricted: captured; the pending queue drains.
+On B1 to B2 and "Restricted": SMS must still be **queued** (a manifest receiver
+is allowed to run); if the import waits until you open the app, that is
+acceptable, but a **lost** message is a defect. Notification capture may stop
+under deep sleep; record it and what recovers it.
+Evidence: screenshots of each setting; a table of results.
+
+Then write the instruction the app should show users for their phone (for
+example "set Arthiq to Unrestricted battery use"), based on what worked.
+
+## 11. PDF picker and statement import
+
+You need real statements; do this only on your own. They are never uploaded.
+
+### T-PDF-01 Picker
+Settings > Statements > Import bank statement (PDF) > Choose PDF.
+Expected: the Samsung system document picker (My Files) opens; no storage
+permission prompt; you can pick from Downloads and from Drive/Google Photos
+locations.
+
+### T-PDF-02 A text statement from each bank you hold
+Pick a statement (HDFC, ICICI, SBI, Axis or Kotak, whichever you have).
+Expected: a preview with bank, period, row count and reconciliation line. Count
+the rows in the PDF by hand for one page; compare with the app. The
+reconciliation difference should be 0.00, or the app should say it differs.
+Importing then shows "N added". **The parsers have only been tested on synthetic
+layouts**: a rejection ("not supported") or a wrong row count is a **finding to
+report**, not a surprise. Record the bank, the statement type (savings, credit
+card, PDF vs. app export) and what failed (never send the statement itself).
+
+### T-PDF-03 Account and currency
+The account auto-selects by last 4 digits when it matches; otherwise Import is
+disabled until you pick or add one. If the statement does not state a currency,
+Import stays disabled until you confirm it.
+
+### T-PDF-04 Re-import
+Import the same statement again. Expected: "0 new", all rows "already
+imported"; totals unchanged.
+
+### T-PDF-05 Merge with captured SMS
+Import a statement that covers days you already captured by SMS.
+Expected: matching rows are counted as "matched to captured transactions" and no
+duplicate appears; the SMS transactions become verified.
+Fail if: each row exists twice.
+
+### T-PDF-06 Possible duplicates
+A statement row that matches a transaction you added by hand is listed as a
+possible duplicate, unchecked. Importing without ticking skips it.
+
+### T-PDF-07 Password-protected PDF
+Pick a protected statement. Expected: password dialog; wrong password gives
+"That password did not work"; the right one opens it; Cancel leaves nothing
+imported. **This path has never run with a real encrypted PDF**: report any
+failure, including with AES-256 files.
+
+### T-PDF-08 Scanned or image-only PDF
+Pick a photo-of-paper statement (or a PDF made from a photo). Expected: a clear
+"scanned / cannot be read" message, nothing imported, "Choose another PDF"
+works.
+
+### T-PDF-09 Other failures
+Pick a non-statement PDF (a bill), a corrupt file, and a PDF over 25 MB.
+Expected: a clear message each time; no crash; nothing imported.
+
+### T-PDF-10 No leftovers
+After each import or failure: Settings > Apps > Arthiq > Storage shows "Cache"
+near zero; My Files > Android > data > (may be restricted). With adb:
+`adb shell run-as dev.arthiq.arthiq.full find . -name "*.pdf"` (debug builds
+only) should return nothing. The original PDF in Downloads is yours to keep;
+Arthiq only reads it.
+
+### T-PDF-11 Large statement
+Import a statement with 200 or more rows. Expected: completes in well under
+a minute, UI not frozen.
+
+## 12. Currency conversion and missing exchange rates
+
+### T-FX-01 Foreign transaction without a rate
+Add a manual transaction in USD (or import a foreign card SMS if you have one).
+Expected: shows the original USD amount; totals show it as **unconverted** and
+do not include it in the INR total; no crash.
+
+### T-FX-02 Add a manual rate
+Settings > Exchange rates > Add rate: 1 USD = a rate you choose, dated on or
+before the transaction. Expected: the transaction now shows the converted amount
+and the rate/date/"manual" on its detail page; totals include it. Check by hand:
+amount x rate, rounded to the nearest paisa.
+
+### T-FX-03 Stability
+Add a second, different rate dated later. Expected: the earlier transaction's
+stored conversion does **not** change; a new transaction after that date uses
+the new rate.
+
+### T-FX-04 Rate dated after the transaction
+Add a rate dated after a foreign transaction. Expected: it stays unconverted.
+
+### T-FX-05 Change preferred currency
+Change the preferred currency and back. Expected: totals recompute in the
+chosen currency from your rates; original amounts never change; missing rates
+reported as unconverted.
+
+### T-FX-06 Ambiguous symbol
+Receive/add an SMS containing a bare "$" amount (debug injection works).
+Expected: kept with an unknown currency and a prompt to confirm; **excluded
+from totals until confirmed**.
+
+### T-FX-07 Airplane mode
+Turn on airplane mode and repeat T-FX-02 and T-PDF-02. Expected: everything
+works (the app needs no network).
+
+## 13. Data persistence and app restart
+
+### T-PERS-01 Kill and reopen
+Swipe the app away, reopen. Expected: all transactions, accounts, rates and
+settings still present.
+
+### T-PERS-02 Update over the top
+Install a newer build of the same flavour over the old one (do not uninstall).
+Expected: data intact, app opens, no migration crash.
+
+### T-PERS-03 Edits survive
+Edit a transaction's merchant and category, restart. Expected: edits persist,
+and a later merge from SMS/statement does not overwrite your edits.
+
+### T-PERS-04 App lock
+Enable app lock. Expected: it prompts after returning from the background;
+captures still arrive while locked.
+
+### T-PERS-05 Uninstall
+Uninstall; reinstall. Expected: a clean first run (no data); nothing left in
+Downloads from Arthiq.
+
+## 14. Privacy checks
+
+### T-PRIV-01 Logs contain no financial content
+After running the above with adb attached, search `logcat.txt` for: amounts you
+used, merchant names, account last-4 digits, UPI refs, the statement
+password, and OTP digits. Expected: none present.
+
+### T-PRIV-02 No network
+Settings > Connections > Data usage > Mobile data usage > Arthiq (or Apps >
+Arthiq > Mobile data) shows **0 bytes** after a day of use. On a debug
+install `adb shell dumpsys package dev.arthiq.arthiq.full | grep -i INTERNET`
+should print nothing for a release build.
+
+### T-PRIV-03 Only allowed apps are read
+Notification access is used only for the listed payment and bank apps. Try a
+chat message; it must not appear anywhere.
+
+## 15. Results
+
+Fill one row per test.
+
+| Test | Date | Flavour | Pass / Fail / N/A | Notes + evidence file |
+|---|---|---|---|---|
+| T-SMS-01 | | | | |
+
+Report back with: phone model, One UI and Android version, flavour, the failing
+test ids, the exact time of each failure and the screenshots (with financial
+details blacked out). If a bank statement fails to parse, say which bank, the
+account type and what the preview showed; **do not send the PDF**.
+
+Do not call a feature "verified on device" until its tests above are marked Pass.

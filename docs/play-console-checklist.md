@@ -49,6 +49,7 @@ it without a fresh decision.
 - [ ] Data not shared with third parties; no data sold.
 - [ ] Encryption in transit: not applicable (no network transfer); state it
       carefully and do not over-claim at-rest encryption unless implemented.
+- [ ] Backup: the app is excluded from cloud backup (Android 12+ `dataExtractionRules`, older `fullBackupContent`); device-to-device transfer of the user's own data stays allowed. Say so accurately.
 - [ ] Data deletion: uninstall removes all data; document any in-app delete.
 - [ ] Re-audit transitive packages before answering (pdfrx pulls in url_launcher,
       http, crypto, archive, path_provider and others); confirm none make network

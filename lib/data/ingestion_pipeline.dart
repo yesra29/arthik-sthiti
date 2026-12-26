@@ -19,6 +19,9 @@ IngestionService buildIngestionService(
   unitOfWork: DriftUnitOfWork(db),
 );
 
+/// How long the text of a processed capture is kept before it is blanked.
+const Duration rawBodyRetention = Duration(days: 100);
+
 class PipelineResult {
   const PipelineResult(this.imported, this.outcomes);
   final ImportResult imported;
@@ -39,5 +42,9 @@ Future<PipelineResult> runIngestion(
   ).processAllUnprocessed();
   // New foreign-currency transactions get their stored conversion right away.
   await ConversionService(db).apply();
+  // Message text is only needed to parse it. Keep it past the 3-month history
+  // backfill window (so a re-read can still be recognised), then blank it.
+  await DriftRawEventRepository(db)
+      .scrubProcessedBefore(DateTime.now().subtract(rawBodyRetention));
   return PipelineResult(imported, outcomes);
 }
