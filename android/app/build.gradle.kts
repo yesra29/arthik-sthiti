@@ -8,6 +8,11 @@ plugins {
 }
 
 val registeredSigning = mutableSetOf<String>()
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) FileInputStream(f).use { load(it) }
+}
+val signingProps = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
 
 android {
     namespace = "dev.arthiq.arthiq"
@@ -24,12 +29,10 @@ android {
     // Release signing keys come from android/key.properties (never committed;
     // see key.properties.example). `play` is the Play upload key for `store`,
     // `personal` is the key for direct-install `full` APKs.
-    val keyProps = Properties().apply {
-        val f = rootProject.file("key.properties")
-        if (f.exists()) FileInputStream(f).use { load(it) }
-    }
     fun registerSigning(name: String) {
-        if (keyProps.getProperty("$name.storeFile") == null) return
+        // A config is registered only when every property is present, so a
+        // half-filled key.properties never reaches the signing step.
+        if (signingProps.any { keyProps.getProperty("$name.$it").isNullOrBlank() }) return
         registeredSigning += name
         signingConfigs.create(name) {
             storeFile = rootProject.file(keyProps.getProperty("$name.storeFile"))
@@ -81,18 +84,41 @@ android {
     productFlavors.getByName("full").signingConfig = signingConfigs.findByName("personal")
 }
 
-// Only release builds need keys; debug runs (flutter run) must work without them.
-val wantsRelease = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
+// Release keys are required only for the release variants that were actually
+// asked for, decided from the Gradle task names (Flutter runs e.g.
+// `assembleFullRelease` or `bundleStoreRelease`). A task that names no flavour
+// (`assembleRelease`, `bundleRelease`) covers every release variant, so every
+// key is required. Debug builds never need a key.
+val flavourSigning = mapOf("store" to "play", "full" to "personal")
+
+fun requestedReleaseFlavours(taskNames: List<String>): Set<String> {
+    val out = mutableSetOf<String>()
+    for (raw in taskNames) {
+        val task = raw.substringAfterLast(':')
+        if (!task.contains("Release") && !task.equals("release", ignoreCase = true)) continue
+        val named = flavourSigning.keys.filter { task.contains(it.replaceFirstChar(Char::uppercase)) }
+        out += if (named.isEmpty()) flavourSigning.keys else named
+    }
+    return out
+}
+
+val releaseFlavoursRequested = requestedReleaseFlavours(gradle.startParameter.taskNames)
 
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
-        val signingName = if (variant.flavorName == "full") "personal" else "play"
-        if (wantsRelease && signingName !in registeredSigning) {
+        val flavour = variant.flavorName ?: return@onVariants
+        if (flavour !in releaseFlavoursRequested) return@onVariants
+        val signingName = flavourSigning.getValue(flavour)
+        if (signingName !in registeredSigning) {
             throw GradleException(
-                "Release signing for '${variant.flavorName}' needs android/key.properties " +
-                    "with $signingName.storeFile, $signingName.storePassword, " +
-                    "$signingName.keyAlias and $signingName.keyPassword. " +
-                    "See android/key.properties.example."
+                "Release signing for '$flavour' needs android/key.properties with " +
+                    signingProps.joinToString(", ") { "$signingName.$it" } +
+                    ". See android/key.properties.example."
+            )
+        }
+        if (!rootProject.file(keyProps.getProperty("$signingName.storeFile")).exists()) {
+            throw GradleException(
+                "The keystore named by $signingName.storeFile in android/key.properties does not exist."
             )
         }
     }

@@ -166,8 +166,9 @@ or VPAs.
 
 Release builds need signing keys. Copy `android/key.properties.example` to
 `android/key.properties` (git-ignored, as are `*.jks`/`*.keystore`) and fill it
-in. A release build fails with a clear message if the key for its flavour is
-missing; it never falls back to the debug key.
+in. Only the key for the flavour being built is required (`store` needs `play.*`,
+`full` needs `personal.*`; a task that names no flavour needs both). A release
+build fails with a clear message if that key is missing; it never falls back to the debug key.
 
 ```bash
 flutter build appbundle --release --flavor store   # Google Play (upload key)
