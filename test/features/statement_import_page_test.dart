@@ -193,6 +193,124 @@ void main() {
     await finish(tester);
   });
 
+  group('possible duplicate of a manual entry', () {
+    Future<void> seedManualTwin() async {
+      final accounts = DriftAccountRepository(db);
+      await accounts.add(
+        const Account(id: 0, nickname: 'HDFC', bank: 'HDFC', last4: '1234'),
+      );
+      // Same day and amount as the first statement row (1,250.00 debit).
+      await DriftTxnRepository(db).insert(
+        Txn(
+          accountId: 1,
+          type: TxnType.debit,
+          amountMinor: 125000,
+          date: DateTime(2025, 12, 1),
+          merchant: 'Cash lunch',
+          source: TxnSource.manual,
+        ),
+      );
+    }
+
+    Finder dupBox() => find.byWidgetPredicate(
+      (w) => w is CheckboxListTile && '${w.key}'.contains('dup-'),
+    );
+
+    testWidgets('is shown unchecked and counted in the preview', (
+      tester,
+    ) async {
+      await tester.runAsync(seedManualTwin);
+      await open(tester, _Reader(_fixture('hdfc')));
+      await pick(tester);
+      expect(dupBox(), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(dupBox()).value, isFalse);
+      expect(find.textContaining('1 possible duplicates'), findsOneWidget);
+      expect(find.textContaining('9 new'), findsOneWidget);
+      expect(find.textContaining('Import anyway?'), findsOneWidget);
+      await finish(tester);
+    });
+
+    testWidgets('left off, the duplicate is skipped on import', (tester) async {
+      await tester.runAsync(seedManualTwin);
+      await open(tester, _Reader(_fixture('hdfc')));
+      await pick(tester);
+      await tester.tap(find.byKey(const Key('statement-import')));
+      await settle(tester);
+      expect(find.text('9 added'), findsOneWidget);
+      expect(find.text('1 skipped'), findsOneWidget);
+      expect(await txns(), hasLength(10)); // 1 manual + 9 imported
+      await finish(tester);
+    });
+
+    testWidgets('ticked, the duplicate is imported as well', (tester) async {
+      await tester.runAsync(seedManualTwin);
+      await open(tester, _Reader(_fixture('hdfc')));
+      await pick(tester);
+      await tester.tap(dupBox());
+      await settle(tester);
+      expect(tester.widget<CheckboxListTile>(dupBox()).value, isTrue);
+      await tester.tap(find.byKey(const Key('statement-import')));
+      await settle(tester);
+      expect(find.text('10 added'), findsOneWidget);
+      expect(find.text('0 skipped'), findsOneWidget);
+      expect(await txns(), hasLength(11));
+      await finish(tester);
+    });
+
+    testWidgets('ticking then unticking restores the protection', (
+      tester,
+    ) async {
+      await tester.runAsync(seedManualTwin);
+      await open(tester, _Reader(_fixture('hdfc')));
+      await pick(tester);
+      await tester.tap(dupBox());
+      await settle(tester);
+      await tester.tap(dupBox());
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('statement-import')));
+      await settle(tester);
+      expect(find.text('9 added'), findsOneWidget);
+      await finish(tester);
+    });
+
+    testWidgets('no checkbox appears when nothing looks like a duplicate', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => DriftAccountRepository(db).add(
+          const Account(id: 0, nickname: 'HDFC', bank: 'HDFC', last4: '1234'),
+        ),
+      );
+      await open(tester, _Reader(_fixture('hdfc')));
+      await pick(tester);
+      expect(dupBox(), findsNothing);
+      expect(find.textContaining('0 possible duplicates'), findsOneWidget);
+      await finish(tester);
+    });
+  });
+
+  testWidgets('a statement imported before shows as already imported', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => DriftAccountRepository(db).add(
+        const Account(id: 0, nickname: 'HDFC', bank: 'HDFC', last4: '1234'),
+      ),
+    );
+    await open(tester, _Reader(_fixture('hdfc')));
+    await pick(tester);
+    await tester.tap(find.byKey(const Key('statement-import')));
+    await settle(tester);
+    expect(find.text('10 added'), findsOneWidget);
+    // Open the page afresh with the same picked file.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, _Reader(_fixture('hdfc')));
+    await pick(tester);
+    expect(find.textContaining('10 already imported'), findsOneWidget);
+    expect(find.textContaining('0 new'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('cancelling the picker changes nothing', (tester) async {
     queue.pickResult = null;
     await open(tester, _Reader(_fixture('hdfc')));

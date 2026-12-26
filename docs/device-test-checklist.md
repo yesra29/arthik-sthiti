@@ -180,11 +180,23 @@ notification and the bank SMS have arrived; it carries the merchant from the app
 and the account from the SMS.
 
 ### T-DUP-02 Two real, identical payments
-Pay INR 1 to the same payee twice, 5 or more minutes apart, with separate bank
-SMS. Expected: two transactions. Fail if merged into one.
+Pay INR 1 to the same payee twice, with separate bank SMS. Expected: two
+transactions. Fail if merged into one. Then repeat with a payment app that
+posts a notification only (turn SMS permission off first, or use an app whose
+bank SMS you do not receive) and pay INR 1 to the same payee twice **within
+two minutes**. Expected: two transactions, each with its own notification.
+Fail if only one appears. Arthiq no longer treats identical notification text
+as proof of a repeat.
+Evidence: Transactions list screenshot (amounts and times visible).
 
 ### T-DUP-03 Re-posted notification
-Some apps update their notification. Expected: still one transaction.
+Some apps update or re-post a notification for one payment. Expected: a
+reference-bearing notification (one that carries a UPI reference or account
+digits) stays one transaction. A re-post with no reference may now appear
+twice; record which app did this and whether the second posting was a real
+second payment. This is an observation, not an automatic failure: the app
+cannot tell a re-post from a genuine repeat without a reference.
+Evidence: screenshot of both rows and the app name.
 
 ### T-DUP-04 Manual vs captured
 Add a manual INR 1 transaction, then make a real INR 1 payment at about the
@@ -346,6 +358,30 @@ Arthiq only reads it.
 ### T-PDF-11 Large statement
 Import a statement with 200 or more rows. Expected: completes in well under
 a minute, UI not frozen.
+
+### T-PDF-12 Statement whose table heading wraps onto two lines
+Only if one of your real statements prints headings like "Withdrawal" over
+"Amt.". Import it. Expected: either every row is read with the right debit,
+credit and balance columns (compare the total debits, total credits and the
+closing balance in the preview with the printed statement), or Arthiq says the
+headings "could not be matched to columns with confidence" and imports nothing
+from that page. Fail if rows import with money in the wrong column, or credits
+and debits swapped. Do not treat success on one statement as proof for that
+bank. Evidence: preview screenshot next to the statement's totals, with names
+and account numbers hidden.
+
+## 11a. Shortcuts and help screens
+
+### T-UI-01 Statement import shortcut
+On Home, under "Recent transactions", tap the upload icon. Expected: the same
+statement import screen as Settings > Import bank statement (PDF). Back returns
+to Home.
+
+### T-UI-02 Background capture help
+Settings > Capture sources > Background capture help. Expected: three separate
+sections (notification access, SMS permission, battery restrictions), no
+permission prompt appears just by opening it, and the wording matches the
+menus on your phone. Note any menu name that differs on your One UI version.
 
 ## 12. Currency conversion and missing exchange rates
 
