@@ -1094,6 +1094,17 @@ class $TxnsTable extends Txns with TableInfo<$TxnsTable, TxnRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _refundedTxnIdMeta = const VerificationMeta(
+    'refundedTxnId',
+  );
+  @override
+  late final GeneratedColumn<int> refundedTxnId = GeneratedColumn<int>(
+    'refunded_txn_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _rawEventIdMeta = const VerificationMeta(
     'rawEventId',
   );
@@ -1180,6 +1191,7 @@ class $TxnsTable extends Txns with TableInfo<$TxnsTable, TxnRow> {
     source,
     verified,
     excludedByStatement,
+    refundedTxnId,
     rawEventId,
     fxAmountMinor,
     fxCurrency,
@@ -1310,6 +1322,15 @@ class $TxnsTable extends Txns with TableInfo<$TxnsTable, TxnRow> {
         ),
       );
     }
+    if (data.containsKey('refunded_txn_id')) {
+      context.handle(
+        _refundedTxnIdMeta,
+        refundedTxnId.isAcceptableOrUnknown(
+          data['refunded_txn_id']!,
+          _refundedTxnIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('raw_event_id')) {
       context.handle(
         _rawEventIdMeta,
@@ -1427,6 +1448,10 @@ class $TxnsTable extends Txns with TableInfo<$TxnsTable, TxnRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}excluded_by_statement'],
       )!,
+      refundedTxnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refunded_txn_id'],
+      ),
       rawEventId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}raw_event_id'],
@@ -1485,6 +1510,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
   /// The capture that created this transaction. UNIQUE: a raw event can create
   /// at most one transaction, so a replay cannot duplicate it even if the
   /// `processed` flag were lost.
+  /// For a refund: the expense it refunds (null = unmatched). Plain integer,
+  /// not a foreign key, so deleting an expense never blocks or cascades.
+  final int? refundedTxnId;
   final int? rawEventId;
 
   /// Optional stored conversion into the reporting currency in force when it
@@ -1510,6 +1538,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     required this.source,
     required this.verified,
     required this.excludedByStatement,
+    this.refundedTxnId,
     this.rawEventId,
     this.fxAmountMinor,
     this.fxCurrency,
@@ -1543,6 +1572,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     map['source'] = Variable<String>(source);
     map['verified'] = Variable<bool>(verified);
     map['excluded_by_statement'] = Variable<bool>(excludedByStatement);
+    if (!nullToAbsent || refundedTxnId != null) {
+      map['refunded_txn_id'] = Variable<int>(refundedTxnId);
+    }
     if (!nullToAbsent || rawEventId != null) {
       map['raw_event_id'] = Variable<int>(rawEventId);
     }
@@ -1587,6 +1619,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       source: Value(source),
       verified: Value(verified),
       excludedByStatement: Value(excludedByStatement),
+      refundedTxnId: refundedTxnId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refundedTxnId),
       rawEventId: rawEventId == null && nullToAbsent
           ? const Value.absent()
           : Value(rawEventId),
@@ -1631,6 +1666,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       excludedByStatement: serializer.fromJson<bool>(
         json['excludedByStatement'],
       ),
+      refundedTxnId: serializer.fromJson<int?>(json['refundedTxnId']),
       rawEventId: serializer.fromJson<int?>(json['rawEventId']),
       fxAmountMinor: serializer.fromJson<int?>(json['fxAmountMinor']),
       fxCurrency: serializer.fromJson<String?>(json['fxCurrency']),
@@ -1658,6 +1694,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       'source': serializer.toJson<String>(source),
       'verified': serializer.toJson<bool>(verified),
       'excludedByStatement': serializer.toJson<bool>(excludedByStatement),
+      'refundedTxnId': serializer.toJson<int?>(refundedTxnId),
       'rawEventId': serializer.toJson<int?>(rawEventId),
       'fxAmountMinor': serializer.toJson<int?>(fxAmountMinor),
       'fxCurrency': serializer.toJson<String?>(fxCurrency),
@@ -1683,6 +1720,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     String? source,
     bool? verified,
     bool? excludedByStatement,
+    Value<int?> refundedTxnId = const Value.absent(),
     Value<int?> rawEventId = const Value.absent(),
     Value<int?> fxAmountMinor = const Value.absent(),
     Value<String?> fxCurrency = const Value.absent(),
@@ -1705,6 +1743,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     source: source ?? this.source,
     verified: verified ?? this.verified,
     excludedByStatement: excludedByStatement ?? this.excludedByStatement,
+    refundedTxnId: refundedTxnId.present
+        ? refundedTxnId.value
+        : this.refundedTxnId,
     rawEventId: rawEventId.present ? rawEventId.value : this.rawEventId,
     fxAmountMinor: fxAmountMinor.present
         ? fxAmountMinor.value
@@ -1739,6 +1780,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       excludedByStatement: data.excludedByStatement.present
           ? data.excludedByStatement.value
           : this.excludedByStatement,
+      refundedTxnId: data.refundedTxnId.present
+          ? data.refundedTxnId.value
+          : this.refundedTxnId,
       rawEventId: data.rawEventId.present
           ? data.rawEventId.value
           : this.rawEventId,
@@ -1776,6 +1820,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
           ..write('source: $source, ')
           ..write('verified: $verified, ')
           ..write('excludedByStatement: $excludedByStatement, ')
+          ..write('refundedTxnId: $refundedTxnId, ')
           ..write('rawEventId: $rawEventId, ')
           ..write('fxAmountMinor: $fxAmountMinor, ')
           ..write('fxCurrency: $fxCurrency, ')
@@ -1803,6 +1848,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     source,
     verified,
     excludedByStatement,
+    refundedTxnId,
     rawEventId,
     fxAmountMinor,
     fxCurrency,
@@ -1829,6 +1875,7 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
           other.source == this.source &&
           other.verified == this.verified &&
           other.excludedByStatement == this.excludedByStatement &&
+          other.refundedTxnId == this.refundedTxnId &&
           other.rawEventId == this.rawEventId &&
           other.fxAmountMinor == this.fxAmountMinor &&
           other.fxCurrency == this.fxCurrency &&
@@ -1853,6 +1900,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
   final Value<String> source;
   final Value<bool> verified;
   final Value<bool> excludedByStatement;
+  final Value<int?> refundedTxnId;
   final Value<int?> rawEventId;
   final Value<int?> fxAmountMinor;
   final Value<String?> fxCurrency;
@@ -1875,6 +1923,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
     this.source = const Value.absent(),
     this.verified = const Value.absent(),
     this.excludedByStatement = const Value.absent(),
+    this.refundedTxnId = const Value.absent(),
     this.rawEventId = const Value.absent(),
     this.fxAmountMinor = const Value.absent(),
     this.fxCurrency = const Value.absent(),
@@ -1898,6 +1947,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
     required String source,
     this.verified = const Value.absent(),
     this.excludedByStatement = const Value.absent(),
+    this.refundedTxnId = const Value.absent(),
     this.rawEventId = const Value.absent(),
     this.fxAmountMinor = const Value.absent(),
     this.fxCurrency = const Value.absent(),
@@ -1926,6 +1976,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
     Expression<String>? source,
     Expression<bool>? verified,
     Expression<bool>? excludedByStatement,
+    Expression<int>? refundedTxnId,
     Expression<int>? rawEventId,
     Expression<int>? fxAmountMinor,
     Expression<String>? fxCurrency,
@@ -1950,6 +2001,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
       if (verified != null) 'verified': verified,
       if (excludedByStatement != null)
         'excluded_by_statement': excludedByStatement,
+      if (refundedTxnId != null) 'refunded_txn_id': refundedTxnId,
       if (rawEventId != null) 'raw_event_id': rawEventId,
       if (fxAmountMinor != null) 'fx_amount_minor': fxAmountMinor,
       if (fxCurrency != null) 'fx_currency': fxCurrency,
@@ -1975,6 +2027,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
     Value<String>? source,
     Value<bool>? verified,
     Value<bool>? excludedByStatement,
+    Value<int?>? refundedTxnId,
     Value<int?>? rawEventId,
     Value<int?>? fxAmountMinor,
     Value<String?>? fxCurrency,
@@ -1998,6 +2051,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
       source: source ?? this.source,
       verified: verified ?? this.verified,
       excludedByStatement: excludedByStatement ?? this.excludedByStatement,
+      refundedTxnId: refundedTxnId ?? this.refundedTxnId,
       rawEventId: rawEventId ?? this.rawEventId,
       fxAmountMinor: fxAmountMinor ?? this.fxAmountMinor,
       fxCurrency: fxCurrency ?? this.fxCurrency,
@@ -2055,6 +2109,9 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
     if (excludedByStatement.present) {
       map['excluded_by_statement'] = Variable<bool>(excludedByStatement.value);
     }
+    if (refundedTxnId.present) {
+      map['refunded_txn_id'] = Variable<int>(refundedTxnId.value);
+    }
     if (rawEventId.present) {
       map['raw_event_id'] = Variable<int>(rawEventId.value);
     }
@@ -2094,6 +2151,7 @@ class TxnsCompanion extends UpdateCompanion<TxnRow> {
           ..write('source: $source, ')
           ..write('verified: $verified, ')
           ..write('excludedByStatement: $excludedByStatement, ')
+          ..write('refundedTxnId: $refundedTxnId, ')
           ..write('rawEventId: $rawEventId, ')
           ..write('fxAmountMinor: $fxAmountMinor, ')
           ..write('fxCurrency: $fxCurrency, ')
@@ -4063,6 +4121,7 @@ typedef $$TxnsTableCreateCompanionBuilder = TxnsCompanion Function({
   required String source,
   Value<bool> verified,
   Value<bool> excludedByStatement,
+  Value<int?> refundedTxnId,
   Value<int?> rawEventId,
   Value<int?> fxAmountMinor,
   Value<String?> fxCurrency,
@@ -4086,6 +4145,7 @@ typedef $$TxnsTableUpdateCompanionBuilder = TxnsCompanion Function({
   Value<String> source,
   Value<bool> verified,
   Value<bool> excludedByStatement,
+  Value<int?> refundedTxnId,
   Value<int?> rawEventId,
   Value<int?> fxAmountMinor,
   Value<String?> fxCurrency,
@@ -4196,6 +4256,11 @@ class $$TxnsTableFilterComposer extends Composer<_$AppDatabase, $TxnsTable> {
 
   ColumnFilters<bool> get excludedByStatement => $composableBuilder(
     column: $table.excludedByStatement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refundedTxnId => $composableBuilder(
+    column: $table.refundedTxnId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4331,6 +4396,11 @@ class $$TxnsTableOrderingComposer extends Composer<_$AppDatabase, $TxnsTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get refundedTxnId => $composableBuilder(
+    column: $table.refundedTxnId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get fxAmountMinor => $composableBuilder(
     column: $table.fxAmountMinor,
     builder: (column) => ColumnOrderings(column),
@@ -4442,6 +4512,11 @@ class $$TxnsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get refundedTxnId => $composableBuilder(
+    column: $table.refundedTxnId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get fxAmountMinor => $composableBuilder(
     column: $table.fxAmountMinor,
     builder: (column) => column,
@@ -4532,6 +4607,7 @@ class $$TxnsTableTableManager
                 Value<String> source = const Value.absent(),
                 Value<bool> verified = const Value.absent(),
                 Value<bool> excludedByStatement = const Value.absent(),
+                Value<int?> refundedTxnId = const Value.absent(),
                 Value<int?> rawEventId = const Value.absent(),
                 Value<int?> fxAmountMinor = const Value.absent(),
                 Value<String?> fxCurrency = const Value.absent(),
@@ -4554,6 +4630,7 @@ class $$TxnsTableTableManager
                 source: source,
                 verified: verified,
                 excludedByStatement: excludedByStatement,
+                refundedTxnId: refundedTxnId,
                 rawEventId: rawEventId,
                 fxAmountMinor: fxAmountMinor,
                 fxCurrency: fxCurrency,
@@ -4578,6 +4655,7 @@ class $$TxnsTableTableManager
                 required String source,
                 Value<bool> verified = const Value.absent(),
                 Value<bool> excludedByStatement = const Value.absent(),
+                Value<int?> refundedTxnId = const Value.absent(),
                 Value<int?> rawEventId = const Value.absent(),
                 Value<int?> fxAmountMinor = const Value.absent(),
                 Value<String?> fxCurrency = const Value.absent(),
@@ -4600,6 +4678,7 @@ class $$TxnsTableTableManager
                 source: source,
                 verified: verified,
                 excludedByStatement: excludedByStatement,
+                refundedTxnId: refundedTxnId,
                 rawEventId: rawEventId,
                 fxAmountMinor: fxAmountMinor,
                 fxCurrency: fxCurrency,

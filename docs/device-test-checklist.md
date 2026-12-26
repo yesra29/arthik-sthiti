@@ -216,11 +216,46 @@ Pay your credit card bill (any amount you choose) from a bank account.
 Observation only: record whether Arthiq treats it as spending (expected: debit)
 and whether the card's credit SMS appears. Do not fail the test on this.
 
-### T-REF-01 Refund
+### T-REF-01 A refund is never classified automatically
 Get a small refund (or ask a friend to send you INR 1 back for a payment you
-made). Expected today: the refund appears as a **credit/income** and is NOT
-netted against the original spend. If you see anything else, note it. This is
-current behaviour, not a regression.
+made). Expected: the credit appears as an ordinary **Credit** and counts as
+income. Arthiq must not label it a refund by itself, whatever the SMS or
+notification says.
+
+### T-REF-02 Mark a credit as a refund (unmatched)
+Open that credit, tap **Mark as refund**, choose "Not sure / leave unmatched".
+Expected: the pill reads "Refund · not income"; Home income falls by that
+amount; Home shows a "Spent · Refunds · Net spent" line; the detail page says
+"Unmatched". "Not a refund" turns it back into a credit.
+
+### T-REF-03 Link to the original expense
+Mark a credit as a refund and pick the original purchase. Expected: the refund
+shows the original (tap opens it); the expense shows "Refunds on this expense".
+
+### T-REF-04 Partial and multiple refunds
+Link two partial refunds to one expense. Expected: both listed on the expense;
+no warning while their total is at or below the expense.
+
+### T-REF-05 Refunds above the expense
+Link refunds adding up to more than the expense. Expected: a warning on both
+screens, nothing rejected or changed.
+
+### T-REF-06 Refund in a later month
+Refund an expense from last month. Expected: gross spending of last month is
+unchanged; the refund reduces the month it was received in. If refunds exceed
+spending, Home says "Net refunded ... (refunds exceed spending this month)"
+instead of showing 0.
+
+### T-REF-07 Cross-currency refund
+Link a refund in another currency to an expense. Expected: each keeps its own
+amount; a note explains conversion differences; with no stored rate the
+comparison is reported as impossible, not guessed.
+
+### T-REF-08 Consistency and persistence
+Compare Home, Insights and the Transactions list (filter Type = Refund) for the
+month. Expected: gross, refunds and net agree. Close and reopen the app, and
+reboot the phone: links and totals are unchanged. Deleting the original expense
+leaves the refund as unmatched.
 
 ## 8. WorkManager and background execution
 

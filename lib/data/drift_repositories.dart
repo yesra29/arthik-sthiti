@@ -213,6 +213,7 @@ class DriftTxnRepository implements TxnRepository {
     verified: r.verified,
     excludedByStatement: r.excludedByStatement,
     rawEventId: r.rawEventId,
+    refundedTxnId: r.refundedTxnId,
     fxAmountMinor: r.fxAmountMinor,
     fxCurrency: r.fxCurrency,
     fxRateE8: r.fxRateE8,
@@ -238,6 +239,7 @@ class DriftTxnRepository implements TxnRepository {
     verified: Value(t.verified),
     excludedByStatement: Value(t.excludedByStatement),
     rawEventId: Value(t.rawEventId),
+    refundedTxnId: Value(t.refundedTxnId),
     fxAmountMinor: Value(t.fxAmountMinor),
     fxCurrency: Value(t.fxCurrency),
     fxRateE8: Value(t.fxRateE8),
@@ -259,11 +261,21 @@ class DriftTxnRepository implements TxnRepository {
       _db.txns,
     )..where((t) => t.id.equals(id))).write(_companion(txn));
     if (n == 0) throw StateError('Cannot update an unsaved transaction');
+    // A transaction that is no longer an expense cannot be refunded; its
+    // refunds stay, as unmatched ones.
+    if (txn.type != TxnType.debit) await _unlinkRefundsOf(id);
   }
+
+  Future<void> _unlinkRefundsOf(int id) =>
+      (_db.update(_db.txns)..where((t) => t.refundedTxnId.equals(id))).write(
+        const TxnsCompanion(refundedTxnId: Value(null)),
+      );
 
   @override
   Future<void> delete(int id) => _db.transaction(() async {
     await (_db.delete(_db.txns)..where((t) => t.id.equals(id))).go();
+    // Refunds of the deleted expense stay, as unmatched refunds.
+    await _unlinkRefundsOf(id);
     // Deleting a transaction frees its statement-row key, so importing the
     // statement again can restore it.
     await (_db.delete(_db.importedRows)..where((t) => t.txnId.equals(id))).go();

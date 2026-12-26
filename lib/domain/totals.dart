@@ -4,8 +4,18 @@ import 'models.dart';
 
 /// Credits and debits in one currency.
 class CurrencyTotals {
+  /// Ordinary credits only; refunds are never income.
   int inMinor = 0;
+
+  /// Gross spending: every debit.
   int outMinor = 0;
+
+  /// Refunds received.
+  int refundMinor = 0;
+
+  /// Gross spending minus refunds. Negative when more came back than went
+  /// out; the figure is kept as it is, not floored.
+  int get netOutMinor => outMinor - refundMinor;
 }
 
 /// An account's totals, kept per transaction currency: amounts of different
@@ -31,17 +41,32 @@ class MonthlyTotals {
   MonthlyTotals({
     required this.reporting,
     required this.creditedMinor,
-    required this.spentMinor,
+    required this.grossSpentMinor,
+    required this.refundsMinor,
     required this.perAccount,
     required this.unconverted,
     required this.unconfirmed,
   });
 
-  /// Currency of [creditedMinor], [spentMinor] and [netMinor].
+  /// Currency of every consolidated figure below.
   final String reporting;
+
+  /// Income: ordinary credits only. Refunds are not included.
   final int creditedMinor;
-  final int spentMinor;
-  int get netMinor => creditedMinor - spentMinor;
+
+  /// Gross spending: all debits.
+  final int grossSpentMinor;
+
+  /// Refunds received this month, whichever month the expense was in.
+  final int refundsMinor;
+
+  /// Gross spending minus refunds. Negative when refunds exceed spending;
+  /// callers show that as it is (see [refundsExceedSpending]).
+  int get netSpentMinor => grossSpentMinor - refundsMinor;
+  bool get refundsExceedSpending => refundsMinor > grossSpentMinor;
+
+  /// Income minus net spending.
+  int get netMinor => creditedMinor - netSpentMinor;
 
   /// Keyed by account id.
   final Map<int, AccountTotals> perAccount;
@@ -79,6 +104,7 @@ class TotalsCalculator {
     };
     var credited = 0;
     var spent = 0;
+    var refunded = 0;
     var unconfirmed = 0;
     final unconverted = <String, int>{};
     for (final t in txns) {
@@ -86,11 +112,15 @@ class TotalsCalculator {
       if (t.excludedByStatement || t.type == TxnType.transfer) continue;
       final a = per.putIfAbsent(t.accountId, AccountTotals.new);
       final slot = a._slot(t.currency);
-      final credit = t.type == TxnType.credit;
-      if (credit) {
-        slot.inMinor += t.amountMinor;
-      } else {
-        slot.outMinor += t.amountMinor;
+      switch (t.type) {
+        case TxnType.credit:
+          slot.inMinor += t.amountMinor;
+        case TxnType.refund:
+          slot.refundMinor += t.amountMinor;
+        case TxnType.debit:
+          slot.outMinor += t.amountMinor;
+        case TxnType.transfer:
+          break;
       }
       if (t.currencyUnconfirmed) {
         unconfirmed++;
@@ -101,16 +131,22 @@ class TotalsCalculator {
         unconverted[t.currency] = (unconverted[t.currency] ?? 0) + 1;
         continue;
       }
-      if (credit) {
-        credited += converted;
-      } else {
-        spent += converted;
+      switch (t.type) {
+        case TxnType.credit:
+          credited += converted;
+        case TxnType.refund:
+          refunded += converted;
+        case TxnType.debit:
+          spent += converted;
+        case TxnType.transfer:
+          break;
       }
     }
     return MonthlyTotals(
       reporting: reporting,
       creditedMinor: credited,
-      spentMinor: spent,
+      grossSpentMinor: spent,
+      refundsMinor: refunded,
       perAccount: per,
       unconverted: unconverted,
       unconfirmed: unconfirmed,

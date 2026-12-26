@@ -145,6 +145,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       TxnType.debit: 'Spent',
                       TxnType.credit: 'Received',
                       TxnType.transfer: 'Transfer',
+                      TxnType.refund: 'Refund',
                     },
                     onChanged: (v) => setState(() => _type = v),
                   ),
@@ -250,7 +251,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     final net = <String, int>{};
     for (final t in ts) {
       if (t.excludedByStatement) continue;
-      if (t.type == TxnType.credit) {
+      if (t.type.isIncoming) {
         net[t.currency] = (net[t.currency] ?? 0) + t.amountMinor;
       }
       if (t.type == TxnType.debit) {

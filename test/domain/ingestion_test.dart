@@ -337,7 +337,7 @@ void main() {
           month: 12,
           accounts: await env.accounts.all(),
         );
-        expect(r.spentMinor, 25000);
+        expect(r.grossSpentMinor, 25000);
         expect(r.creditedMinor, 0);
       },
     );

@@ -73,6 +73,10 @@ class Txns extends Table {
   /// The capture that created this transaction. UNIQUE: a raw event can create
   /// at most one transaction, so a replay cannot duplicate it even if the
   /// `processed` flag were lost.
+  /// For a refund: the expense it refunds (null = unmatched). Plain integer,
+  /// not a foreign key, so deleting an expense never blocks or cascades.
+  IntColumn get refundedTxnId => integer().nullable()();
+
   IntColumn get rawEventId =>
       integer().nullable().unique().references(RawEvents, #id)();
 
@@ -172,7 +176,7 @@ class AppDatabase extends _$AppDatabase {
   /// conversions, account currency, manual exchange rates and the imported
   /// statement-row keys. Existing rows keep their values and become INR.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -188,6 +192,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(txns, txns.fxRateSource);
         await m.createTable(exchangeRates);
         await m.createTable(importedRows);
+      }
+      if (from < 3) {
+        // Additive only: existing rows keep every value and get NULL here.
+        await m.addColumn(txns, txns.refundedTxnId);
       }
     },
     beforeOpen: (details) async {

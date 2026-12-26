@@ -36,7 +36,7 @@ void main() {
       accounts: accts,
     );
     expect(r.creditedMinor, 100000);
-    expect(r.spentMinor, 50000);
+    expect(r.grossSpentMinor, 50000);
     expect(r.netMinor, 50000);
   });
 
@@ -50,7 +50,7 @@ void main() {
         accounts: accts,
       );
       expect(r.creditedMinor, 100000);
-      expect(r.spentMinor, 0);
+      expect(r.grossSpentMinor, 0);
       expect(r.perAccount[1]!.of('INR').inMinor, 100000);
       expect(r.perAccount[1]!.of('INR').outMinor, 0);
       expect(r.perAccount[2]!.of('INR').inMinor, 0);
@@ -65,7 +65,7 @@ void main() {
       month: 12,
       accounts: accts,
     );
-    expect(r.spentMinor, 5000);
+    expect(r.grossSpentMinor, 5000);
   });
 
   test('only the requested month counts', () {
@@ -79,7 +79,7 @@ void main() {
       month: 12,
       accounts: accts,
     );
-    expect(r.spentMinor, 7000);
+    expect(r.grossSpentMinor, 7000);
   });
 
   test('every real account has a card even with no activity', () {
@@ -108,7 +108,7 @@ void main() {
       accounts: [Account.other, ...accts],
     );
     expect(some.perAccount[kOtherAccountId]!.of('INR').outMinor, 4000);
-    expect(some.spentMinor, 4000);
+    expect(some.grossSpentMinor, 4000);
   });
 
   test('integer paise are summed exactly', () {
@@ -118,7 +118,7 @@ void main() {
       month: 12,
       accounts: accts,
     );
-    expect(r.spentMinor, 10000);
+    expect(r.grossSpentMinor, 10000);
   });
 }
 
@@ -153,7 +153,7 @@ void multiCurrencyTests() {
         month: 12,
         accounts: accts,
       );
-      expect(r.spentMinor, 220000);
+      expect(r.grossSpentMinor, 220000);
       expect(r.unconverted['EUR'], 1);
       expect(r.isPartial, isTrue);
     });
@@ -165,7 +165,7 @@ void multiCurrencyTests() {
         month: 12,
         accounts: accts,
       );
-      expect(r.spentMinor, 10000);
+      expect(r.grossSpentMinor, 10000);
       expect(r.unconfirmed, 1);
       expect(r.isPartial, isTrue);
     });

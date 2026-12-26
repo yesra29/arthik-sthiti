@@ -23,7 +23,10 @@ class Insights {
     this.reporting = kDefaultCurrency,
   }) {
     for (final t in txns) {
-      if (t.excludedByStatement || t.type != TxnType.debit) continue;
+      if (t.excludedByStatement ||
+          (t.type != TxnType.debit && t.type != TxnType.refund)) {
+        continue;
+      }
       final amount = t.currencyUnconfirmed
           ? null
           : Conversions.inReporting(t, reporting);
@@ -33,6 +36,13 @@ class Insights {
       }
       final inMonth = t.date.year == month.year && t.date.month == month.month;
       final key = t.date.year * 12 + t.date.month;
+      if (t.type == TxnType.refund) {
+        // Refunds count in the month they were received, as on Home.
+        refundTrend[key] = (refundTrend[key] ?? 0) + amount;
+        if (inMonth) refundsMinor += amount;
+        continue;
+      }
+      if (inMonth) grossMinor += amount;
       trend[key] = (trend[key] ?? 0) + amount;
       if (!inMonth) continue;
       byCategory[t.category.name] = (byCategory[t.category.name] ?? 0) + amount;
@@ -48,8 +58,17 @@ class Insights {
   /// Debits left out for lack of a stored conversion.
   int skipped = 0;
 
-  /// Spend per (year*12+month).
+  /// Gross spend per (year*12+month). Refunds are not taken off here.
   final Map<int, int> trend = {};
+
+  /// Refunds received per (year*12+month).
+  final Map<int, int> refundTrend = {};
+
+  /// The selected month: gross spending, refunds received, and the net of the
+  /// two. Same rules as the Home screen. Net may be negative.
+  int grossMinor = 0;
+  int refundsMinor = 0;
+  int get netMinor => grossMinor - refundsMinor;
   final Map<String, int> byCategory = {};
   final Map<String, int> byMerchant = {};
 
@@ -106,6 +125,35 @@ class InsightsPage extends ConsumerWidget {
                 '${ins.skipped} transactions without an exchange rate or '
                 'confirmed currency are not included.',
                 style: TextStyle(color: mutedGreen, fontSize: 12.sp),
+              ),
+            ),
+          if (ins.refundsMinor > 0)
+            Card(
+              key: Key('insights-refunds'),
+              margin: EdgeInsets.only(bottom: 8.h),
+              child: Padding(
+                padding: EdgeInsets.all(16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Spent ${formatMoney(ins.grossMinor, reporting)} · '
+                      'Refunds ${formatMoney(ins.refundsMinor, reporting)}',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      '${ins.netMinor < 0 ? 'Net refunded' : 'Net spent'} '
+                      '${formatMoney(ins.netMinor.abs(), reporting)}'
+                      '${ins.netMinor < 0 ? ' (refunds exceed spending this month)' : ''}',
+                      key: Key('insights-net'),
+                      style: TextStyle(color: mutedGreen, fontSize: 12.sp),
+                    ),
+                    Text(
+                      'The charts below show gross spending.',
+                      style: TextStyle(color: mutedGreen, fontSize: 12.sp),
+                    ),
+                  ],
+                ),
               ),
             ),
           SectionTitle('Spending by category'),

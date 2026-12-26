@@ -91,7 +91,11 @@ class TxnMatcher {
         return false;
       }
     } else {
-      if (existing.type != incoming.type) return false;
+      // A refund is received money, like a credit.
+      final sameDirection =
+          (existing.type == TxnType.debit && incoming.type == TxnType.debit) ||
+          (existing.type.isIncoming && incoming.type.isIncoming);
+      if (!sameDirection) return false;
       legAccount = existing.accountId;
     }
 

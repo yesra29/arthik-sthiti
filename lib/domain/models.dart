@@ -4,7 +4,15 @@ library;
 
 import 'currency.dart';
 
-enum TxnType { credit, debit, transfer }
+/// `refund` is money coming back for an earlier expense. It is never income:
+/// reporting subtracts it from spending. It is only ever set by the user.
+enum TxnType { credit, debit, transfer, refund }
+
+extension TxnTypeDirection on TxnType {
+  /// True for the two kinds of money received (income or a refund), which
+  /// capture and statement matching treat alike.
+  bool get isIncoming => this == TxnType.credit || this == TxnType.refund;
+}
 
 /// `statement` rows come only from the user-confirmed bank statement import.
 /// `email` exists for future compatibility only; no code path creates it.
@@ -148,6 +156,7 @@ class Txn {
     this.verified = false,
     this.excludedByStatement = false,
     this.rawEventId,
+    this.refundedTxnId,
     this.fxAmountMinor,
     this.fxCurrency,
     this.fxRateE8,
@@ -181,6 +190,10 @@ class Txn {
   final bool excludedByStatement;
   final int? rawEventId;
 
+  /// For a [TxnType.refund]: the expense it refunds, or null when the user
+  /// did not link one (an unmatched refund).
+  final int? refundedTxnId;
+
   /// Optional stored conversion into [fxCurrency] (the reporting currency at
   /// the time), with the manual rate that produced it.
   final int? fxAmountMinor;
@@ -209,6 +222,8 @@ class Txn {
     bool? verified,
     bool? excludedByStatement,
     int? rawEventId,
+    int? refundedTxnId,
+    bool clearRefundLink = false,
     int? fxAmountMinor,
     String? fxCurrency,
     int? fxRateE8,
@@ -232,6 +247,7 @@ class Txn {
     verified: verified ?? this.verified,
     excludedByStatement: excludedByStatement ?? this.excludedByStatement,
     rawEventId: rawEventId ?? this.rawEventId,
+    refundedTxnId: clearRefundLink ? null : refundedTxnId ?? this.refundedTxnId,
     fxAmountMinor: clearFx ? null : fxAmountMinor ?? this.fxAmountMinor,
     fxCurrency: clearFx ? null : fxCurrency ?? this.fxCurrency,
     fxRateE8: clearFx ? null : fxRateE8 ?? this.fxRateE8,

@@ -104,6 +104,8 @@ class _TxnEditorState extends ConsumerState<_TxnEditor> {
           verified: e.verified,
           excludedByStatement: e.excludedByStatement,
           rawEventId: e.rawEventId,
+          // Only a refund keeps its link to the original expense.
+          refundedTxnId: _type == TxnType.refund ? e.refundedTxnId : null,
         ),
       );
     }
@@ -159,6 +161,8 @@ class _TxnEditorState extends ConsumerState<_TxnEditor> {
               ButtonSegment(value: TxnType.debit, label: Text('Spent')),
               ButtonSegment(value: TxnType.credit, label: Text('Received')),
               ButtonSegment(value: TxnType.transfer, label: Text('Transfer')),
+              if (widget.existing?.type == TxnType.refund)
+                ButtonSegment(value: TxnType.refund, label: Text('Refund')),
             ],
             selected: {_type},
             onSelectionChanged: (s) => setState(() => _type = s.first),

@@ -205,12 +205,13 @@ class TxnRow extends ConsumerWidget {
       TxnType.credit => creditColor(context),
       TxnType.debit => debitColor(context),
       TxnType.transfer => scheme.onSurfaceVariant,
+      TxnType.refund => creditColor(context),
     };
     final iconBg = isTransfer
         ? scheme.outline
         : isCash
         ? sunshine
-        : t.type == TxnType.credit
+        : t.type.isIncoming
         ? tealTint
         : redTint;
     final iconFg = isCash ? forest : (isTransfer ? mutedGreen : color);
@@ -219,6 +220,7 @@ class TxnRow extends ConsumerWidget {
       TxnType.credit => 'Credit',
       TxnType.debit => 'Debit',
       TxnType.transfer => 'Transfer',
+      TxnType.refund => 'Refund',
     };
     final reporting = ref.watch(reportingCurrencyProvider);
     final converted = t.currency == reporting || t.currencyUnconfirmed
@@ -284,7 +286,7 @@ class TxnRow extends ConsumerWidget {
                     formatMoney(
                       t.type == TxnType.debit ? -t.amountMinor : t.amountMinor,
                       t.currency,
-                      sign: t.type == TxnType.credit,
+                      sign: t.type.isIncoming,
                     ),
                     style: TextStyle(
                       color: color,
@@ -308,7 +310,7 @@ class TxnRow extends ConsumerWidget {
                         ? sunshine
                         : isTransfer
                         ? scheme.outline
-                        : t.type == TxnType.credit
+                        : t.type.isIncoming
                         ? tealTint
                         : redTint,
                     fg: t.currencyUnconfirmed
@@ -491,12 +493,24 @@ class _Hero extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Credited minus spent • Not a bank balance',
+                  'Income minus net spending • Not a bank balance',
                   style: TextStyle(
                     color: cream.withValues(alpha: 0.65),
                     fontSize: 12.sp,
                   ),
                 ),
+                if (t != null && t.refundsMinor > 0)
+                  Padding(
+                    padding: EdgeInsets.only(top: 4.h),
+                    child: Text(
+                      key: Key('refund-summary'),
+                      _refundLine(t),
+                      style: TextStyle(
+                        color: cream.withValues(alpha: 0.85),
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                  ),
                 if (t != null && t.isPartial)
                   Padding(
                     padding: EdgeInsets.only(top: 4.h),
@@ -530,8 +544,8 @@ class _Hero extends StatelessWidget {
                 Expanded(
                   child: _StatCard(
                     label: 'Spent',
-                    title: 'Total Spent',
-                    minor: t?.spentMinor ?? 0,
+                    title: 'Total Spent (gross)',
+                    minor: t?.grossSpentMinor ?? 0,
                     currency: t?.reporting ?? kDefaultCurrency,
                     bg: cream,
                     fg: inkColor,
@@ -738,6 +752,15 @@ class _AccountCard extends StatelessWidget {
                       color: Color(0xFFC2352B),
                     ),
                   ),
+                  if ((totals?.of(c).refundMinor ?? 0) > 0)
+                    Expanded(
+                      child: _Flow(
+                        label: 'Refunds',
+                        minor: totals!.of(c).refundMinor,
+                        currency: c,
+                        color: Color(0xFF0F766E),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -780,6 +803,18 @@ class _Flow extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Gross, refunds and net on one line. When refunds exceed spending the net
+/// is negative and says so, rather than being rounded up to zero.
+String _refundLine(MonthlyTotals t) {
+  final r = t.reporting;
+  final net = t.netSpentMinor;
+  return 'Spent ${formatMoney(t.grossSpentMinor, r)} · '
+      'Refunds ${formatMoney(t.refundsMinor, r)} · '
+      '${net < 0 ? 'Net refunded' : 'Net spent'} '
+      '${formatMoney(net.abs(), r)}'
+      '${t.refundsExceedSpending ? ' (refunds exceed spending this month)' : ''}';
 }
 
 /// Explains what the consolidated figures leave out.

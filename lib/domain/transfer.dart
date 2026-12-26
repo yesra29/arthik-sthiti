@@ -6,6 +6,7 @@ class TransferDetector {
 
   static bool _eligible(Txn t) =>
       t.type != TxnType.transfer &&
+      t.type != TxnType.refund &&
       !t.excludedByStatement &&
       !t.currencyUnconfirmed &&
       t.accountId != kOtherAccountId;

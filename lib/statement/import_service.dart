@@ -317,6 +317,7 @@ class StatementImportService {
           t.accountId != account.id &&
           t.accountId != kOtherAccountId &&
           t.type != TxnType.transfer &&
+          t.type != TxnType.refund &&
           t.type != incoming.type &&
           t.amountMinor == incoming.amountMinor &&
           t.currency == currency &&
