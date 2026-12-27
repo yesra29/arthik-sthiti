@@ -1,0 +1,383 @@
+{
+ "note": "Shared by test/domain/email_gates_test.dart and android EmailGatesTest.kt. Gmail is enabled; senders: hdfcbank.net (domain) and alerts@icicibank.com (exact address).",
+ "enabledPackages": [
+  "com.google.android.gm"
+ ],
+ "emailSenders": [
+  "hdfcbank.net",
+  "alerts@icicibank.com"
+ ],
+ "cases": [
+  {
+   "name": "domain match",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "accepted"
+  },
+  {
+   "name": "domain match upper-case + query",
+   "package": "com.google.android.gm",
+   "uris": [
+    "MAILTO:Alerts@HDFCBank.net?subject=x"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "accepted"
+  },
+  {
+   "name": "address entry does not allow the rest of its domain",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:statements@icicibank.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "exact address entry ok",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@icicibank.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "accepted"
+  },
+  {
+   "name": "same address twice is one sender",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net",
+    "mailto:ALERTS@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "accepted"
+  },
+  {
+   "name": "contact lookup uri ignored alongside mailto",
+   "package": "com.google.android.gm",
+   "uris": [
+    "content://com.android.contacts/contacts/lookup/1",
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "accepted"
+  },
+  {
+   "name": "credit alert",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Rs.5,000.00 credited to a/c XX1234 on 12-12-25. UPI Ref 534012345679",
+   "expected": "accepted"
+  },
+  {
+   "name": "no sender info",
+   "package": "com.google.android.gm",
+   "uris": [],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "only contact lookup uri",
+   "package": "com.google.android.gm",
+   "uris": [
+    "content://com.android.contacts/contacts/lookup/1"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "display-name style string, not a mailto",
+   "package": "com.google.android.gm",
+   "uris": [
+    "HDFC Bank <alerts@hdfcbank.net>"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "bare address without mailto scheme",
+   "package": "com.google.android.gm",
+   "uris": [
+    "alerts@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "unlisted domain",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@randombank.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "spoof: allowlisted domain as local part",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:hdfcbank.net@evil.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "spoof: allowlisted name as subdomain prefix",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@hdfcbank.net.evil.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "spoof: suffix look-alike",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@evilhdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "sub-domain of an allowlisted domain is not allowed",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@mail.hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "spoof: homograph domain",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@hdfcbаnk.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "spoof: punycode look-alike",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@xn--hdfcbank-9ya.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "two different senders is ambiguous",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@hdfcbank.net",
+    "mailto:b@evil.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "allowlisted plus malformed is refused",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@hdfcbank.net",
+    "mailto:not an address"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "multiple addresses in one uri",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@hdfcbank.net,b@evil.com"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "trailing dot domain",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:a@hdfcbank.net."
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "empty mailto",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
+  },
+  {
+   "name": "email app disabled",
+   "package": "com.samsung.android.email.provider",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "unknown app claiming a bank sender",
+   "package": "com.example.mailer",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "payment app is not an email container",
+   "package": "com.phonepe.app",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "messaging app com.google.android.apps.messaging",
+   "package": "com.google.android.apps.messaging",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "messaging app com.samsung.android.messaging",
+   "package": "com.samsung.android.messaging",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "messaging app com.whatsapp",
+   "package": "com.whatsapp",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "messaging app org.telegram.messenger",
+   "package": "org.telegram.messenger",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "messaging app com.whatsapp.w4b",
+   "package": "com.whatsapp.w4b",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "messaging app org.thoughtcrime.securesms",
+   "package": "org.thoughtcrime.securesms",
+   "uris": [
+    "mailto:a@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "rejectedPackage"
+  },
+  {
+   "name": "otp mail from bank",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Your OTP is 123456 for Rs.250.00 debited from a/c XX1234",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "otp wording",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "One time password 482913 to authorise Rs.999 spent on card ending 4321",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "promotional",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Exclusive offers! Get Rs.500 credited on your first purchase a/c XX1234",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "statement ready",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Your statement is ready. Total due Rs.5,000 a/c XX1234",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "unrelated mail from bank",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Welcome to our new app. Update your KYC today.",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "personal text from allowlisted sender",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Lunch tomorrow?",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "failed transaction",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Transaction of Rs.250 failed a/c XX1234",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "no account or reference is never relaxed",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Paid ₹250 to SWIGGY FOOD",
+   "expected": "rejectedContent"
+  },
+  {
+   "name": "empty body",
+   "package": "com.google.android.gm",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "",
+   "expected": "rejectedContent"
+  }
+ ]
+}

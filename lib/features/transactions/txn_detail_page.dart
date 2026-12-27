@@ -23,8 +23,8 @@ class TxnDetailPage extends ConsumerWidget {
     TxnSource.manual => 'Cash entry (manual)',
     TxnSource.sms => 'Bank SMS',
     TxnSource.notification => 'Payment notification',
+    TxnSource.email => 'Bank email notification',
     TxnSource.statement => 'Bank statement',
-    _ => 'Auto-captured',
   };
 
   @override

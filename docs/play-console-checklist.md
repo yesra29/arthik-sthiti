@@ -36,8 +36,11 @@ it without a fresh decision.
       states what is read (notifications from allow-listed payment and bank
       apps only), why, and that nothing leaves the device.
 - [ ] Store listing and description mention notification access.
-- [ ] Messaging apps (Google Messages, Samsung Messages) are not read through
-      notifications.
+- [ ] Messaging apps (Google Messages, Samsung Messages, WhatsApp, Telegram)
+      are not read through notifications (hard block in `MessagingApps`).
+- [ ] Bank email notifications are opt-in (off by default), read only from
+      approved sender addresses, never from the inbox; the disclosure
+      (`confirmEmailDisclosure`) and privacy policy say so.
 - [ ] Verify the user can switch it off and the app keeps working.
 
 ## 3. Data safety form

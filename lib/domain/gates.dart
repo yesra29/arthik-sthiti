@@ -14,11 +14,15 @@ class CaptureGates {
   CaptureGates({
     required this.senders,
     required this.apps,
+    EmailSenderAllowlist? emailSenders,
     this.requireAccountOrRefForPaymentApps = true,
-  });
+  }) : emailSenders = emailSenders ?? EmailSenderAllowlist.seeded();
 
   final BankSenderAllowlist senders;
   final NotificationAppAllowlist apps;
+
+  /// Verified bank sender addresses/domains for email notifications.
+  final EmailSenderAllowlist emailSenders;
 
   /// CLAUDE.md 1.4 requires an account or UPI ref in every transaction. Typical
   /// payment-app notifications ("Paid ₹250 to X") have neither, so with the
@@ -41,12 +45,43 @@ class CaptureGates {
     required String packageName,
     required String body,
   }) {
-    final app = apps.find(packageName);
+    final app = apps.find(packageName); // null for messaging apps
     if (app == null || !app.enabled) return GateDecision.rejectedPackage;
+    // Email apps have their own, stricter gate and can never pass this one.
+    if (app.kind == NotificationAppKind.email) {
+      return GateDecision.rejectedPackage;
+    }
     return passesContent(
           body,
           requireAccountOrRef: requireAccountOrRefForPaymentApps,
         )
+        ? GateDecision.accepted
+        : GateDecision.rejectedContent;
+  }
+
+  /// A notification posted by an email app. [mailtoUris] are the structured
+  /// person URIs the notification carries (never the title or text).
+  ///
+  /// Accepted only when ALL hold: the package is an enabled email app (not a
+  /// messaging app); exactly one valid sender address can be established from
+  /// the structured data and it, or its domain, is on the sender allowlist;
+  /// and the body passes the transaction content gate WITH an account number
+  /// or reference (never relaxed). An unidentifiable sender is rejected, not
+  /// guessed. Display names are never trusted.
+  GateDecision checkEmailNotification({
+    required String packageName,
+    required Iterable<String> mailtoUris,
+    required String body,
+  }) {
+    final app = apps.find(packageName);
+    if (app == null || !app.enabled || app.kind != NotificationAppKind.email) {
+      return GateDecision.rejectedPackage;
+    }
+    final sender = EmailAddress.singleFromMailtoUris(mailtoUris);
+    if (sender == null || !emailSenders.contains(sender)) {
+      return GateDecision.rejectedSender;
+    }
+    return passesContent(body, requireAccountOrRef: true)
         ? GateDecision.accepted
         : GateDecision.rejectedContent;
   }

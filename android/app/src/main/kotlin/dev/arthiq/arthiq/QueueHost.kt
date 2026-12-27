@@ -28,10 +28,13 @@ class QueueHost(private val ctx: Context) : QueueHostApi {
                     val kind = when (a.kind) {
                         "payment" -> AppKind.PAYMENT
                         "bank" -> AppKind.BANK
+                        "email" -> AppKind.EMAIL
                         else -> return@mapNotNull null
                     }
+                    if (MessagingApps.isBlocked(a.packageName)) return@mapNotNull null
                     NotificationApp(a.packageName, kind, a.enabled)
                 },
+                emailSenders = config.emailSenders.map { it.trim().lowercase() }.toSet(),
                 requireAccountOrRefForPaymentApps = config.requireAccountOrRefForPaymentApps,
             ),
         )

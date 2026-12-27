@@ -193,7 +193,7 @@ class GateApp {
 
   String packageName;
 
-  /// `payment`, `bank` or `sms`.
+  /// `payment`, `bank` or `email`. Messaging apps are not a kind.
   String kind;
 
   bool enabled;
@@ -244,6 +244,7 @@ class GateConfigMessage {
   GateConfigMessage({
     required this.senders,
     required this.apps,
+    required this.emailSenders,
     required this.requireAccountOrRefForPaymentApps,
   });
 
@@ -251,10 +252,19 @@ class GateConfigMessage {
 
   List<GateApp> apps;
 
+  /// Verified bank sender addresses (contain `@`) and domains for email
+  /// notifications.
+  List<String> emailSenders;
+
   bool requireAccountOrRefForPaymentApps;
 
   List<Object?> _toList() {
-    return <Object?>[senders, apps, requireAccountOrRefForPaymentApps];
+    return <Object?>[
+      senders,
+      apps,
+      emailSenders,
+      requireAccountOrRefForPaymentApps,
+    ];
   }
 
   Object encode() {
@@ -266,7 +276,8 @@ class GateConfigMessage {
     return GateConfigMessage(
       senders: (result[0]! as List<Object?>).cast<String>(),
       apps: (result[1]! as List<Object?>).cast<GateApp>(),
-      requireAccountOrRefForPaymentApps: result[2]! as bool,
+      emailSenders: (result[2]! as List<Object?>).cast<String>(),
+      requireAccountOrRefForPaymentApps: result[3]! as bool,
     );
   }
 
@@ -281,6 +292,7 @@ class GateConfigMessage {
     }
     return _deepEquals(senders, other.senders) &&
         _deepEquals(apps, other.apps) &&
+        _deepEquals(emailSenders, other.emailSenders) &&
         _deepEquals(
           requireAccountOrRefForPaymentApps,
           other.requireAccountOrRefForPaymentApps,
@@ -293,7 +305,7 @@ class GateConfigMessage {
 
   @override
   String toString() {
-    return 'GateConfigMessage(senders: $senders, apps: $apps, requireAccountOrRefForPaymentApps: $requireAccountOrRefForPaymentApps)';
+    return 'GateConfigMessage(senders: $senders, apps: $apps, emailSenders: $emailSenders, requireAccountOrRefForPaymentApps: $requireAccountOrRefForPaymentApps)';
   }
 }
 

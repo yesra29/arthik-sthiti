@@ -139,6 +139,9 @@ class IngestionService {
       refNo: parsed.refNo,
       source: event.source == RawEventSource.sms
           ? TxnSource.sms
+          : _apps.find(event.packageName ?? '')?.kind ==
+                NotificationAppKind.email
+          ? TxnSource.email
           : TxnSource.notification,
       rawEventId: event.id,
     );

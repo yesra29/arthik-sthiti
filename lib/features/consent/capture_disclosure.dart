@@ -97,11 +97,31 @@ Future<bool> confirmNotificationDisclosure(BuildContext context) => _show(
   title: 'Arthiq reads payment notifications',
   points: const [
     'Arthiq reads notifications, even when the app is closed, but only from '
-        'the payment and bank apps on its allow-list.',
+        'the payment and bank apps on its allow-list, and from email apps '
+        'only when you turn one on and the sender is an approved bank.',
     'Notifications from all other apps are ignored without being read. Only '
         'payment alerts that contain a transaction are kept.',
     'All of this stays on your phone. Nothing is uploaded, shared or sold.',
     'You can turn it off any time in Android notification access settings.',
+  ],
+);
+
+/// Shown before an email app is first enabled as a notification container.
+Future<bool> confirmEmailDisclosure(BuildContext context) => _show(
+  context,
+  key: const Key('email-disclosure'),
+  icon: Icons.mail_outline,
+  title: 'Arthiq reads bank email alerts',
+  points: const [
+    'Arthiq reads the text of email notifications, but only when the sender '
+        'address is on your list of approved banks. Other emails, including '
+        'personal and promotional ones, are ignored without being read.',
+    'It never opens your inbox and never asks for your email account or '
+        'password. If an email app does not show who sent a notification, '
+        'that notification is ignored.',
+    'Only debit and credit alerts are kept. One-time passwords are never '
+        'stored.',
+    'All of this stays on your phone. Nothing is uploaded, shared or sold.',
   ],
 );
 

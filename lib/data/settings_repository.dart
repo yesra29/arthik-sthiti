@@ -10,6 +10,7 @@ class Settings {
   const Settings({
     required this.senders,
     required this.apps,
+    required this.emailSenders,
     this.requireRefForPaymentApps = false,
     this.onboarded = false,
     this.lockEnabled = false,
@@ -20,6 +21,9 @@ class Settings {
   /// Bank sender HEADERs (no region/suffix), upper case.
   final Set<String> senders;
   final List<NotificationApp> apps;
+
+  /// Verified bank sender addresses / domains for email notifications.
+  final Set<String> emailSenders;
 
   /// When true, payment-app notifications must also carry an account or UPI
   /// ref (the strict, spec-literal rule). Default false: "Paid ₹250 to X"
@@ -36,11 +40,13 @@ class Settings {
   static Settings defaults() => Settings(
     senders: BankSenderAllowlist.seeded().headers,
     apps: NotificationAppAllowlist.seeded().apps,
+    emailSenders: EmailSenderAllowlist.seeded().entries,
   );
 
   Settings copyWith({
     Set<String>? senders,
     List<NotificationApp>? apps,
+    Set<String>? emailSenders,
     bool? requireRefForPaymentApps,
     bool? onboarded,
     bool? lockEnabled,
@@ -49,6 +55,7 @@ class Settings {
   }) => Settings(
     senders: senders ?? this.senders,
     apps: apps ?? this.apps,
+    emailSenders: emailSenders ?? this.emailSenders,
     requireRefForPaymentApps:
         requireRefForPaymentApps ?? this.requireRefForPaymentApps,
     onboarded: onboarded ?? this.onboarded,
@@ -59,6 +66,8 @@ class Settings {
 
   BankSenderAllowlist get senderAllowlist => BankSenderAllowlist(senders);
   NotificationAppAllowlist get appAllowlist => NotificationAppAllowlist(apps);
+  EmailSenderAllowlist get emailSenderAllowlist =>
+      EmailSenderAllowlist(emailSenders);
 
   GateConfigMessage toGateConfig() => GateConfigMessage(
     senders: senders.toList()..sort(),
@@ -70,6 +79,7 @@ class Settings {
           enabled: a.enabled,
         ),
     ],
+    emailSenders: emailSenders.toList()..sort(),
     requireAccountOrRefForPaymentApps: requireRefForPaymentApps,
   );
 }
@@ -84,10 +94,10 @@ class SettingsRepository {
     List<NotificationApp> apps = d.apps;
     if (m['apps'] != null) {
       // Messaging apps were once allowed; they are no longer a capture source,
-      // so any stored entry for them is dropped.
+      // so any stored entry for them (by kind or by package) is dropped.
       apps = [
         for (final j in jsonDecode(m['apps']!) as List)
-          if (j['k'] != 'sms')
+          if (j['k'] != 'sms' && !MessagingApps.isBlocked(j['p'] as String))
             NotificationApp(
               packageName: j['p'] as String,
               label: j['l'] as String,
@@ -95,12 +105,22 @@ class SettingsRepository {
               enabled: j['e'] as bool,
             ),
       ];
+      // Settings saved by older builds have no email apps: add them, OFF.
+      for (final e in NotificationAppAllowlist.seededEmailApps) {
+        if (!apps.any((a) => a.packageName == e.packageName)) apps.add(e);
+      }
     }
     return Settings(
       senders: m['senders'] == null
           ? d.senders
           : {for (final s in jsonDecode(m['senders']!) as List) s as String},
       apps: apps,
+      emailSenders: m['emailSenders'] == null
+          ? d.emailSenders
+          : EmailSenderAllowlist([
+              for (final e in jsonDecode(m['emailSenders']!) as List)
+                e as String,
+            ]).entries,
       requireRefForPaymentApps: m['requireRef'] == 'true',
       onboarded: m['onboarded'] == 'true',
       lockEnabled: m['lock'] == 'true',
@@ -124,6 +144,12 @@ class SettingsRepository {
 
   Future<void> setSenders(Set<String> senders) =>
       _put('senders', jsonEncode(senders.toList()..sort()));
+
+  Future<void> setEmailSenders(Set<String> entries) => _put(
+    'emailSenders',
+    // Re-validated on the way in: only well-formed addresses/domains persist.
+    jsonEncode(EmailSenderAllowlist(entries).entries.toList()..sort()),
+  );
 
   Future<void> setApps(List<NotificationApp> apps) => _put(
     'apps',

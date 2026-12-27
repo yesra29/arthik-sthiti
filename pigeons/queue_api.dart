@@ -38,7 +38,7 @@ class GateApp {
   });
   String packageName;
 
-  /// `payment`, `bank` or `sms`.
+  /// `payment`, `bank` or `email`. Messaging apps are not a kind.
   String kind;
   bool enabled;
 }
@@ -48,10 +48,15 @@ class GateConfigMessage {
   GateConfigMessage({
     required this.senders,
     required this.apps,
+    required this.emailSenders,
     required this.requireAccountOrRefForPaymentApps,
   });
   List<String> senders;
   List<GateApp> apps;
+
+  /// Verified bank sender addresses (contain `@`) and domains for email
+  /// notifications.
+  List<String> emailSenders;
   bool requireAccountOrRefForPaymentApps;
 }
 

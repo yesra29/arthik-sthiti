@@ -23,6 +23,7 @@ class TxnOrigin {
     final pkg = e.packageName ?? '';
     final kind = apps.find(pkg)?.kind;
     // Unknown packages are treated as payment apps: lowest account authority.
+    // A gated bank email carries the account digits like the bank's SMS does.
     final isPayment = kind == null || kind == NotificationAppKind.payment;
     return TxnOrigin(channelKey: 'notif:$pkg', isPaymentApp: isPayment);
   }

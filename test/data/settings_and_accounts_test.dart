@@ -1,6 +1,7 @@
 import 'package:arthiq/data/app_database.dart';
 import 'package:arthiq/data/drift_repositories.dart';
 import 'package:arthiq/data/settings_repository.dart';
+import 'package:arthiq/domain/allowlists.dart';
 import 'package:arthiq/domain/models.dart';
 import 'package:arthiq/features/insights/insights_page.dart';
 import 'package:arthiq/ui/format.dart';
@@ -42,7 +43,54 @@ void main() {
           ),
         );
     final s = await repo.load();
-    expect(s.apps.map((a) => a.packageName), ['com.phonepe.app']);
+    final pkgs = s.apps.map((a) => a.packageName).toList();
+    expect(pkgs, contains('com.phonepe.app'));
+    expect(pkgs, isNot(contains('com.google.android.apps.messaging')));
+  });
+
+  test('a messaging app stored under any kind is dropped on load', () async {
+    final repo = SettingsRepository(db);
+    await db
+        .into(db.appSettings)
+        .insert(
+          AppSettingsCompanion.insert(
+            key: 'apps',
+            value:
+                '[{"p":"com.whatsapp","l":"WhatsApp","k":"payment","e":true},'
+                '{"p":"org.telegram.messenger","l":"T","k":"email","e":true}]',
+          ),
+        );
+    final s = await repo.load();
+    final pkgs = s.apps.map((a) => a.packageName);
+    expect(pkgs, isNot(contains('com.whatsapp')));
+    expect(pkgs, isNot(contains('org.telegram.messenger')));
+  });
+
+  test(
+    'settings saved before email support gain email apps, all off',
+    () async {
+      final repo = SettingsRepository(db);
+      await db
+          .into(db.appSettings)
+          .insert(
+            AppSettingsCompanion.insert(
+              key: 'apps',
+              value: '[{"p":"com.phonepe.app","l":"PhonePe","k":"payment","e":true}]',
+            ),
+          );
+      final s = await repo.load();
+      final email = s.apps.where((a) => a.kind == NotificationAppKind.email);
+      expect(email, isNotEmpty);
+      expect(email.any((a) => a.enabled), isFalse);
+      expect(s.emailSenders, isNotEmpty);
+    },
+  );
+
+  test('email senders persist, validated and normalised', () async {
+    final repo = SettingsRepository(db);
+    await repo.setEmailSenders({'Alerts@MyBank.com', 'not valid', 'bank.in'});
+    final s = await repo.load();
+    expect(s.emailSenders, {'alerts@mybank.com', 'bank.in'});
   });
 
   test('removing an account keeps its transactions under Other', () async {

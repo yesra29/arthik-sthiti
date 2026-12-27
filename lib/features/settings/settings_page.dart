@@ -28,9 +28,15 @@ class SettingsPage extends ConsumerWidget {
     final repo = ref.read(settingsRepoProvider);
     final api = ref.read(queueApiProvider);
     if (settings == null) return Scaffold();
+    bool shown(NotificationApp a) =>
+        installed != null && installed.contains(a.packageName);
     final shownApps = [
       for (final a in settings.apps)
-        if (installed != null && installed.contains(a.packageName)) a,
+        if (a.kind != NotificationAppKind.email && shown(a)) a,
+    ];
+    final emailApps = [
+      for (final a in settings.apps)
+        if (a.kind == NotificationAppKind.email && shown(a)) a,
     ];
     final scheme = Theme.of(context).colorScheme;
 
@@ -225,12 +231,15 @@ class SettingsPage extends ConsumerWidget {
               onChanged: repo.setRequireRef,
             ),
           ]),
-          SectionTitle('Apps on this phone'),
+          SectionTitle('Financial app notifications'),
           _Group([
             if (installed != null && shownApps.isEmpty)
               ListTile(
                 title: Text('No supported payment or banking apps found'),
-                subtitle: Text('Add one below by its package name.'),
+                subtitle: Text(
+                  'Add one below by its package name. Messaging apps cannot '
+                  'be added: bank SMS is read only by SMS capture.',
+                ),
               ),
             for (final app in shownApps)
               SwitchListTile(
@@ -252,6 +261,19 @@ class SettingsPage extends ConsumerWidget {
                 final pkg = await _ask(context, 'Package name', '');
                 if (pkg == null || pkg.trim().isEmpty) return;
                 final p = pkg.trim();
+                if (MessagingApps.isBlocked(p)) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Messaging apps are never a source. Bank SMS is '
+                          'captured by SMS capture only.',
+                        ),
+                      ),
+                    );
+                  }
+                  return;
+                }
                 if (settings.apps.any((a) => a.packageName == p)) return;
                 await repo.setApps([
                   ...settings.apps,
@@ -264,7 +286,7 @@ class SettingsPage extends ConsumerWidget {
               },
             ),
           ]),
-          SectionTitle('Bank SMS senders'),
+          SectionTitle('SMS capture: bank senders'),
           _Group([
             ExpansionTile(
               shape: Border(),
@@ -304,6 +326,94 @@ class SettingsPage extends ConsumerWidget {
                   return;
                 }
                 await repo.setSenders({...settings.senders, v});
+              },
+            ),
+          ]),
+          SectionTitle('Approved bank email notifications'),
+          _Group([
+            ListTile(
+              leading: Icon(Icons.mail_outline),
+              title: Text('Only emails from banks you approve'),
+              subtitle: Text(
+                'Off by default. Arthiq reads only the notification text, '
+                'never your inbox or email account, and only when the sender '
+                'address is on the list below. If an email app does not '
+                'reveal the sender address, the notification is ignored.',
+              ),
+            ),
+            if (installed != null && emailApps.isEmpty)
+              ListTile(
+                title: Text('No supported email app found'),
+                subtitle: Text('Gmail, Samsung Email, Outlook, Yahoo, Proton.'),
+              ),
+            for (final app in emailApps)
+              SwitchListTile(
+                key: Key('email-app-${app.packageName}'),
+                secondary: Icon(Icons.alternate_email),
+                title: Text(app.label),
+                subtitle: Text('Email app · approved senders only'),
+                value: app.enabled,
+                onChanged: (v) async {
+                  if (v && !await confirmEmailDisclosure(context)) return;
+                  await repo.setApps([
+                    for (final x in settings.apps)
+                      x.packageName == app.packageName
+                          ? x.copyWith(enabled: v)
+                          : x,
+                  ]);
+                },
+              ),
+            ExpansionTile(
+              shape: Border(),
+              collapsedShape: Border(),
+              leading: Icon(Icons.verified_user_outlined),
+              title: Text(
+                '${settings.emailSenders.length} approved bank senders',
+              ),
+              subtitle: Text('Exact addresses or domains; no sub-domains'),
+              childrenPadding: EdgeInsets.fromLTRB(16.w, 0.h, 16.w, 12.h),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final s in (settings.emailSenders.toList()..sort()))
+                        InputChip(
+                          label: Text(s),
+                          onDeleted: () => repo.setEmailSenders(
+                            {...settings.emailSenders}..remove(s),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            ListTile(
+              key: Key('add-email-sender'),
+              leading: Icon(Icons.add_circle_outline, color: scheme.primary),
+              title: Text('Add a bank sender'),
+              subtitle: Text('An address (alerts@bank.com) or a domain'),
+              onTap: () async {
+                final v = (await _ask(
+                  context,
+                  'Bank email address or domain',
+                  '',
+                ))?.trim().toLowerCase();
+                if (v == null || v.isEmpty) return;
+                if (!EmailSenderAllowlist.isValidEntry(v)) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Enter a full address or a domain.'),
+                      ),
+                    );
+                  }
+                  return;
+                }
+                await repo.setEmailSenders({...settings.emailSenders, v});
               },
             ),
           ]),
@@ -379,6 +489,7 @@ String _describe(NotificationApp app) {
   return switch (app.kind) {
     NotificationAppKind.payment => 'Payment app · reads payment notifications',
     NotificationAppKind.bank => 'Bank app · reads transaction notifications',
+    NotificationAppKind.email => 'Email app · approved bank senders only',
   };
 }
 

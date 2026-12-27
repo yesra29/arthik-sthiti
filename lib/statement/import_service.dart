@@ -232,7 +232,9 @@ class StatementImportService {
   // -- matching ---------------------------------------------------------
 
   static bool _isCapture(Txn t) =>
-      t.source == TxnSource.sms || t.source == TxnSource.notification;
+      t.source == TxnSource.sms ||
+      t.source == TxnSource.notification ||
+      t.source == TxnSource.email;
 
   /// The single best candidate for [row], scored; null when none qualifies.
   Txn? _best(

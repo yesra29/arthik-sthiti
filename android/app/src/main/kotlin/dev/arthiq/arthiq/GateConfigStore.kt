@@ -19,7 +19,9 @@ object GateConfigStore {
         } else {
             GateConfig(
                 senders = p.getStringSet("senders", emptySet())!!.toSet(),
-                apps = (p.getStringSet("apps", emptySet()) ?: emptySet()).mapNotNull { parseApp(it) },
+                apps = (p.getStringSet("apps", emptySet()) ?: emptySet()).mapNotNull { parseApp(it) }
+                    .filterNot { MessagingApps.isBlocked(it.packageName) },
+                emailSenders = p.getStringSet("emailSenders", GateConfig.DEFAULT_EMAIL_SENDERS)!!.toSet(),
                 requireAccountOrRefForPaymentApps = p.getBoolean("requireRef", false),
             )
         }
@@ -31,6 +33,7 @@ object GateConfigStore {
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putStringSet("senders", cfg.senders)
             .putStringSet("apps", cfg.apps.map { "${it.packageName}|${it.kind.name}|${it.enabled}" }.toSet())
+            .putStringSet("emailSenders", cfg.emailSenders)
             .putBoolean("requireRef", cfg.requireAccountOrRefForPaymentApps)
             .apply()
         cached = cfg

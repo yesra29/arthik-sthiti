@@ -269,7 +269,7 @@ data class QueueItem (
  */
 data class GateApp (
   val packageName: String,
-  /** `payment`, `bank` or `sms`. */
+  /** `payment`, `bank` or `email`. Messaging apps are not a kind. */
   val kind: String,
   val enabled: Boolean
 )
@@ -320,6 +320,11 @@ data class GateApp (
 data class GateConfigMessage (
   val senders: List<String>,
   val apps: List<GateApp>,
+  /**
+   * Verified bank sender addresses (contain `@`) and domains for email
+   * notifications.
+   */
+  val emailSenders: List<String>,
   val requireAccountOrRefForPaymentApps: Boolean
 )
  {
@@ -327,14 +332,16 @@ data class GateConfigMessage (
     fun fromList(pigeonVar_list: List<Any?>): GateConfigMessage {
       val senders = pigeonVar_list[0] as List<String>
       val apps = pigeonVar_list[1] as List<GateApp>
-      val requireAccountOrRefForPaymentApps = pigeonVar_list[2] as Boolean
-      return GateConfigMessage(senders, apps, requireAccountOrRefForPaymentApps)
+      val emailSenders = pigeonVar_list[2] as List<String>
+      val requireAccountOrRefForPaymentApps = pigeonVar_list[3] as Boolean
+      return GateConfigMessage(senders, apps, emailSenders, requireAccountOrRefForPaymentApps)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       senders,
       apps,
+      emailSenders,
       requireAccountOrRefForPaymentApps,
     )
   }
@@ -346,18 +353,19 @@ data class GateConfigMessage (
       return true
     }
     val other = other as GateConfigMessage
-    return QueueApiPigeonUtils.deepEquals(this.senders, other.senders) && QueueApiPigeonUtils.deepEquals(this.apps, other.apps) && QueueApiPigeonUtils.deepEquals(this.requireAccountOrRefForPaymentApps, other.requireAccountOrRefForPaymentApps)
+    return QueueApiPigeonUtils.deepEquals(this.senders, other.senders) && QueueApiPigeonUtils.deepEquals(this.apps, other.apps) && QueueApiPigeonUtils.deepEquals(this.emailSenders, other.emailSenders) && QueueApiPigeonUtils.deepEquals(this.requireAccountOrRefForPaymentApps, other.requireAccountOrRefForPaymentApps)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + QueueApiPigeonUtils.deepHash(this.senders)
     result = 31 * result + QueueApiPigeonUtils.deepHash(this.apps)
+    result = 31 * result + QueueApiPigeonUtils.deepHash(this.emailSenders)
     result = 31 * result + QueueApiPigeonUtils.deepHash(this.requireAccountOrRefForPaymentApps)
     return result
   }
   override fun toString(): String {
-    return "GateConfigMessage(senders=$senders, apps=$apps, requireAccountOrRefForPaymentApps=$requireAccountOrRefForPaymentApps)"
+    return "GateConfigMessage(senders=$senders, apps=$apps, emailSenders=$emailSenders, requireAccountOrRefForPaymentApps=$requireAccountOrRefForPaymentApps)"
   }
 }
 

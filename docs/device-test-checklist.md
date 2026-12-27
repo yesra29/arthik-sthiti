@@ -506,3 +506,31 @@ details blacked out). If a bank statement fails to parse, say which bank, the
 account type and what the preview showed; **do not send the PDF**.
 
 Do not call a feature "verified on device" until its tests above are marked Pass.
+
+## Bank email notifications (manual; needs a real device)
+
+Result of the code review: whether each email app exposes a verifiable sender
+address in its notification is **not confirmed**. The gate reads the sender
+only from structured `mailto:` person URIs and rejects everything else, so an
+app that does not provide one captures nothing (it fails closed).
+
+### T-EML-01 Sender exposure per email app
+Enable one email app in Settings > Approved bank email notifications. Send
+yourself a mail from an address on the list (or add your own test address) and
+check whether Arthiq captures it. If nothing is captured, that app does not
+expose the sender address; record the app and version. Do not weaken the gate.
+
+### T-EML-02 Display-name spoof is ignored
+From a different address, send a mail whose display name is a bank's name.
+Expected: not captured.
+
+### T-EML-03 Personal / promotional / OTP mail from an approved sender
+Expected: not captured (content gate), and no transaction is created.
+
+### T-EML-04 Messaging apps
+Send an SMS-style bank message through Google Messages / WhatsApp. Expected:
+nothing captured by notification; bank SMS is captured only by SMS capture.
+
+### T-EML-05 Default off
+After a fresh install, every email app toggle is off and the notification
+disclosure for email appears before the first toggle is turned on.
