@@ -49,7 +49,7 @@ test/         parser/, domain/, data/ and app tests
 4. Kotlin never opens the Drift file.
 
 Capture points, identical in every build: a notification listener
-(allow-listed payment and bank apps, plus opt-in email apps used only as containers for allow-listed bank senders; messaging apps are never a source), an SMS receiver (`RECEIVE_SMS`) and
+(allow-listed payment and bank apps, plus opt-in email clients (found dynamically, any manufacturer) used only as containers for allow-listed bank senders, see docs/email-notification-capture.md; messaging apps are never a source), an SMS receiver (`RECEIVE_SMS`) and
 a user-triggered backfill of the last three months of SMS (`READ_SMS`). The
 `store` and `full` flavours share all code, the manifest and every capability;
 they differ only in packaging (application ID, version name, signing key).

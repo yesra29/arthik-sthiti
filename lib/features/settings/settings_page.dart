@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/allowlists.dart';
 import '../../domain/currency.dart';
 import '../../domain/models.dart';
+import '../../platform/queue_api.g.dart';
 import '../../state/providers.dart';
 import '../../ui/theme.dart';
 import '../accounts/account_form.dart';
@@ -34,9 +35,26 @@ class SettingsPage extends ConsumerWidget {
       for (final a in settings.apps)
         if (a.kind != NotificationAppKind.email && shown(a)) a,
     ];
-    final emailApps = [
+    // Email clients come from the device (mailto: query), not from a list.
+    // Apps the user already turned on stay visible even if detection fails.
+    final detected = ref.watch(detectedEmailAppsProvider).value;
+    final emailApps = <NotificationApp>[
+      for (final d in detected ?? const <DetectedApp>[])
+        if (!MessagingApps.isBlocked(d.packageName))
+          settings.appAllowlist.find(d.packageName) ??
+              NotificationApp(
+                packageName: d.packageName,
+                label: d.label,
+                kind: NotificationAppKind.email,
+                enabled: false,
+              ),
       for (final a in settings.apps)
-        if (a.kind == NotificationAppKind.email && shown(a)) a,
+        if (a.kind == NotificationAppKind.email &&
+            a.enabled &&
+            !(detected ?? const <DetectedApp>[]).any(
+              (d) => d.packageName == a.packageName,
+            ))
+          a,
     ];
     final scheme = Theme.of(context).colorScheme;
 
@@ -341,21 +359,27 @@ class SettingsPage extends ConsumerWidget {
                 'reveal the sender address, the notification is ignored.',
               ),
             ),
-            if (installed != null && emailApps.isEmpty)
+            if (detected != null && emailApps.isEmpty)
               ListTile(
-                title: Text('No supported email app found'),
-                subtitle: Text('Gmail, Samsung Email, Outlook, Yahoo, Proton.'),
+                title: Text('No email app found on this phone'),
+                subtitle: Text(
+                  'Any email app that can send mail is offered here.',
+                ),
               ),
             for (final app in emailApps)
               SwitchListTile(
                 key: Key('email-app-${app.packageName}'),
                 secondary: Icon(Icons.alternate_email),
                 title: Text(app.label),
-                subtitle: Text('Email app · approved senders only'),
+                subtitle: Text('Email app · approved bank senders only'),
                 value: app.enabled,
                 onChanged: (v) async {
                   if (v && !await confirmEmailDisclosure(context)) return;
+                  final known = settings.apps.any(
+                    (x) => x.packageName == app.packageName,
+                  );
                   await repo.setApps([
+                    if (!known) app.copyWith(enabled: v),
                     for (final x in settings.apps)
                       x.packageName == app.packageName
                           ? x.copyWith(enabled: v)

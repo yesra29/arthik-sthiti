@@ -134,12 +134,6 @@ data class GateConfig(
             NotificationApp("com.csam.icici.bank.imobile", AppKind.BANK),
             NotificationApp("com.axis.mobile", AppKind.BANK),
             NotificationApp("com.msf.kbank.mobile", AppKind.BANK),
-            // Email containers: OFF until the user enables one.
-            NotificationApp("com.google.android.gm", AppKind.EMAIL, false),
-            NotificationApp("com.samsung.android.email.provider", AppKind.EMAIL, false),
-            NotificationApp("com.microsoft.office.outlook", AppKind.EMAIL, false),
-            NotificationApp("com.yahoo.mobile.client.android.mail", AppKind.EMAIL, false),
-            NotificationApp("ch.protonmail.android", AppKind.EMAIL, false),
         )
 
         fun defaults() = GateConfig(DEFAULT_SENDERS, DEFAULT_APPS)

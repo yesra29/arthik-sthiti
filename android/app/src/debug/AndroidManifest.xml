@@ -5,5 +5,15 @@
                 <action android:name="dev.arthiq.arthiq.DEBUG_INJECT" />
             </intent-filter>
         </receiver>
+        <!-- Debug-only: logs the shape (names, types, counts) of notifications from any installed email client. -->
+        <service
+            android:name=".EmailProbeListener"
+            android:exported="true"
+            android:label="Arthiq email probe (debug)"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

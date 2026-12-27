@@ -60,6 +60,13 @@ class GateConfigMessage {
   bool requireAccountOrRefForPaymentApps;
 }
 
+/// An installed app the device reports as an email client.
+class DetectedApp {
+  DetectedApp({required this.packageName, required this.label});
+  String packageName;
+  String label;
+}
+
 /// What this build and device can currently capture.
 class CaptureStatus {
   CaptureStatus({
@@ -105,6 +112,12 @@ abstract class QueueHostApi {
   void setGateConfig(GateConfigMessage config);
 
   CaptureStatus captureStatus();
+
+  /// Installed email clients, found with the standard `mailto:` intent query
+  /// (any manufacturer, no package list). Messaging apps and this app are
+  /// excluded. Detection only offers a choice; nothing is read until the user
+  /// turns an app on.
+  List<DetectedApp> detectedEmailApps();
 
   /// Opens the system notification-access settings page.
   void openNotificationAccessSettings();

@@ -1,7 +1,8 @@
 {
- "note": "Shared by test/domain/email_gates_test.dart and android EmailGatesTest.kt. Gmail is enabled; senders: hdfcbank.net (domain) and alerts@icicibank.com (exact address).",
+ "note": "Shared by test/domain/email_gates_test.dart and android EmailGatesTest.kt. Two email apps are enabled (Gmail as an example, plus a made-up client); Samsung Email is present but off. Senders: hdfcbank.net (domain) and alerts@icicibank.com (exact address).",
  "enabledPackages": [
-  "com.google.android.gm"
+  "com.google.android.gm",
+  "org.example.mail"
  ],
  "emailSenders": [
   "hdfcbank.net",
@@ -378,6 +379,22 @@
    ],
    "body": "",
    "expected": "rejectedContent"
+  },
+  {
+   "name": "any other enabled email client behaves identically",
+   "package": "org.example.mail",
+   "uris": [
+    "mailto:alerts@hdfcbank.net"
+   ],
+   "body": "Rs.2,450.00 debited from a/c XX1234 on 12-12-25 to VPA shop@fakebank (UPI Ref No 534012345679)",
+   "expected": "accepted"
+  },
+  {
+   "name": "enabled made-up client, no sender",
+   "package": "org.example.mail",
+   "uris": [],
+   "body": "Rs.2,450.00 debited from a/c XX1234 (UPI Ref No 534012345679)",
+   "expected": "rejectedSender"
   }
  ]
 }

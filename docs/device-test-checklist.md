@@ -515,7 +515,7 @@ only from structured `mailto:` person URIs and rejects everything else, so an
 app that does not provide one captures nothing (it fails closed).
 
 ### T-EML-01 Sender exposure per email app
-Enable one email app in Settings > Approved bank email notifications. Send
+With a debug build, enable the debug email probe and run `adb logcat -s ArthiqEmailProbe` (see docs/email-notification-capture.md); `singleValidMailtoSender=true` means the app exposes a usable sender. Then enable one email app in Settings > Approved bank email notifications. Send
 yourself a mail from an address on the list (or add your own test address) and
 check whether Arthiq captures it. If nothing is captured, that app does not
 expose the sender address; record the app and version. Do not weaken the gate.

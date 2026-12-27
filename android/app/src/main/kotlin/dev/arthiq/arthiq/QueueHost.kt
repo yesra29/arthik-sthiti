@@ -55,6 +55,9 @@ class QueueHost(private val ctx: Context) : QueueHostApi {
         )
     }
 
+    override fun detectedEmailApps(): List<DetectedApp> =
+        EmailAppDetector.detect(ctx).map { DetectedApp(it.first, it.second) }
+
     override fun installedPackages(packageNames: List<String>): List<String> =
         packageNames.filter {
             try {

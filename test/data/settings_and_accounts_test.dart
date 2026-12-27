@@ -66,25 +66,19 @@ void main() {
     expect(pkgs, isNot(contains('org.telegram.messenger')));
   });
 
-  test(
-    'settings saved before email support gain email apps, all off',
-    () async {
-      final repo = SettingsRepository(db);
-      await db
-          .into(db.appSettings)
-          .insert(
-            AppSettingsCompanion.insert(
-              key: 'apps',
-              value: '[{"p":"com.phonepe.app","l":"PhonePe","k":"payment","e":true}]',
-            ),
-          );
-      final s = await repo.load();
-      final email = s.apps.where((a) => a.kind == NotificationAppKind.email);
-      expect(email, isNotEmpty);
-      expect(email.any((a) => a.enabled), isFalse);
-      expect(s.emailSenders, isNotEmpty);
-    },
-  );
+  test('a user-enabled email app persists as an email-kind app', () async {
+    final repo = SettingsRepository(db);
+    await repo.setApps([
+      const NotificationApp(
+        packageName: 'org.example.mail',
+        label: 'Example Mail',
+        kind: NotificationAppKind.email,
+      ),
+    ]);
+    final s = await repo.load();
+    expect(s.apps.single.kind, NotificationAppKind.email);
+    expect(s.apps.single.enabled, isTrue);
+  });
 
   test('email senders persist, validated and normalised', () async {
     final repo = SettingsRepository(db);

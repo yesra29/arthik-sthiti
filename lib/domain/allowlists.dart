@@ -91,9 +91,12 @@ class BankDirectory {
 /// Messaging apps are deliberately not a kind: bank SMS is captured directly
 /// from the SMS broadcast and history, never from messaging-app notifications.
 ///
-/// `email` apps are only containers for bank transaction emails. A notification
-/// from one is read only when its sender address is on the
-/// [EmailSenderAllowlist]; see [CaptureGates.checkEmailNotification].
+/// `email` apps are only containers for bank transaction emails. They are not
+/// listed anywhere in code: the device reports which installed apps handle
+/// `mailto:` (see `detectedEmailApps`) and the user turns on the ones they
+/// use, whatever the manufacturer. A notification from one is read only when
+/// its sender address is on the [EmailSenderAllowlist]; see
+/// [CaptureGates.checkEmailNotification].
 enum NotificationAppKind { payment, bank, email }
 
 /// Personal messaging apps. They are NEVER a notification source, whatever the
@@ -304,46 +307,7 @@ class NotificationAppAllowlist {
       label: 'Kotak',
       kind: NotificationAppKind.bank,
     ),
-    // Email apps: containers only, OFF until the user turns one on. Package
-    // names are public Play identifiers but UNVERIFIED against devices.
-    ..._emailApps,
   ]);
-
-  static const List<NotificationApp> _emailApps = [
-    NotificationApp(
-      packageName: 'com.google.android.gm',
-      label: 'Gmail',
-      kind: NotificationAppKind.email,
-      enabled: false,
-    ),
-    NotificationApp(
-      packageName: 'com.samsung.android.email.provider',
-      label: 'Samsung Email',
-      kind: NotificationAppKind.email,
-      enabled: false,
-    ),
-    NotificationApp(
-      packageName: 'com.microsoft.office.outlook',
-      label: 'Outlook',
-      kind: NotificationAppKind.email,
-      enabled: false,
-    ),
-    NotificationApp(
-      packageName: 'com.yahoo.mobile.client.android.mail',
-      label: 'Yahoo Mail',
-      kind: NotificationAppKind.email,
-      enabled: false,
-    ),
-    NotificationApp(
-      packageName: 'ch.protonmail.android',
-      label: 'Proton Mail',
-      kind: NotificationAppKind.email,
-      enabled: false,
-    ),
-  ];
-
-  /// The seeded email apps, for merging into settings saved by older builds.
-  static List<NotificationApp> get seededEmailApps => _emailApps;
 
   final List<NotificationApp> apps;
 

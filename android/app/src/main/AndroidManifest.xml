@@ -73,12 +73,11 @@
         <package android:name="com.csam.icici.bank.imobile" />
         <package android:name="com.axis.mobile" />
         <package android:name="com.msf.kbank.mobile" />
-        <!-- Email apps (containers for allowlisted bank-sender notifications only). -->
-        <package android:name="com.google.android.gm" />
-        <package android:name="com.samsung.android.email.provider" />
-        <package android:name="com.microsoft.office.outlook" />
-        <package android:name="com.yahoo.mobile.client.android.mail" />
-        <package android:name="ch.protonmail.android" />
+        <!-- Email clients are found by the standard mailto: query (any manufacturer), not by package. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="mailto"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

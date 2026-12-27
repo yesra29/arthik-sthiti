@@ -370,6 +370,51 @@ data class GateConfigMessage (
 }
 
 /**
+ * An installed app the device reports as an email client.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class DetectedApp (
+  val packageName: String,
+  val label: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DetectedApp {
+      val packageName = pigeonVar_list[0] as String
+      val label = pigeonVar_list[1] as String
+      return DetectedApp(packageName, label)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      label,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DetectedApp
+    return QueueApiPigeonUtils.deepEquals(this.packageName, other.packageName) && QueueApiPigeonUtils.deepEquals(this.label, other.label)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + QueueApiPigeonUtils.deepHash(this.packageName)
+    result = 31 * result + QueueApiPigeonUtils.deepHash(this.label)
+    return result
+  }
+  override fun toString(): String {
+    return "DetectedApp(packageName=$packageName, label=$label)"
+  }
+}
+
+/**
  * What this build and device can currently capture.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -488,10 +533,15 @@ private open class QueueApiPigeonCodec : StandardMessageCodec() {
       }
       132.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          CaptureStatus.fromList(it)
+          DetectedApp.fromList(it)
         }
       }
       133.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          CaptureStatus.fromList(it)
+        }
+      }
+      134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PickedPdf.fromList(it)
         }
@@ -513,12 +563,16 @@ private open class QueueApiPigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.toList())
       }
-      is CaptureStatus -> {
+      is DetectedApp -> {
         stream.write(132)
         writeValue(stream, value.toList())
       }
-      is PickedPdf -> {
+      is CaptureStatus -> {
         stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is PickedPdf -> {
+        stream.write(134)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -541,6 +595,13 @@ interface QueueHostApi {
   /** Replaces the gate configuration used by every capture source. */
   fun setGateConfig(config: GateConfigMessage)
   fun captureStatus(): CaptureStatus
+  /**
+   * Installed email clients, found with the standard `mailto:` intent query
+   * (any manufacturer, no package list). Messaging apps and this app are
+   * excluded. Detection only offers a choice; nothing is read until the user
+   * turns an app on.
+   */
+  fun detectedEmailApps(): List<DetectedApp>
   /** Opens the system notification-access settings page. */
   fun openNotificationAccessSettings()
   /**
@@ -680,6 +741,21 @@ interface QueueHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.captureStatus())
+            } catch (exception: Throwable) {
+              QueueApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.arthiq.QueueHostApi.detectedEmailApps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.detectedEmailApps())
             } catch (exception: Throwable) {
               QueueApiPigeonUtils.wrapError(exception)
             }

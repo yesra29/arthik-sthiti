@@ -105,10 +105,6 @@ class SettingsRepository {
               enabled: j['e'] as bool,
             ),
       ];
-      // Settings saved by older builds have no email apps: add them, OFF.
-      for (final e in NotificationAppAllowlist.seededEmailApps) {
-        if (!apps.any((a) => a.packageName == e.packageName)) apps.add(e);
-      }
     }
     return Settings(
       senders: m['senders'] == null

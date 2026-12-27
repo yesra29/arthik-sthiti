@@ -1,0 +1,218 @@
+{
+ "note": "Notification extras shapes (plain-JSON view of a Bundle; an object with only 'uri' stands for an android.app.Person). Used by EmailPayloadTest.kt.",
+ "cases": [
+  {
+   "name": "Person list with mailto (modern, API 28+)",
+   "extras": {
+    "android.people.list": [
+     {
+      "uri": "mailto:alerts@hdfcbank.net"
+     }
+    ],
+    "android.title": "HDFC Bank"
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "legacy people string array",
+   "extras": {
+    "android.people": [
+     "mailto:alerts@hdfcbank.net"
+    ]
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "legacy people single string",
+   "extras": {
+    "android.people": "mailto:alerts@hdfcbank.net"
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "legacy people list",
+   "extras": {
+    "android.people": [
+     "mailto:alerts@hdfcbank.net",
+     "content://com.android.contacts/contacts/lookup/k"
+    ]
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "MessagingStyle sender_person",
+   "extras": {
+    "android.messages": [
+     {
+      "sender_person": {
+       "uri": "mailto:alerts@hdfcbank.net"
+      },
+      "text": "x"
+     }
+    ]
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "MessagingStyle historic messages",
+   "extras": {
+    "android.messages.historic": [
+     {
+      "sender_person": {
+       "uri": "mailto:alerts@hdfcbank.net"
+      }
+     }
+    ]
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "same address in two fields",
+   "extras": {
+    "android.people.list": [
+     {
+      "uri": "mailto:alerts@hdfcbank.net"
+     }
+    ],
+    "android.people": [
+     "mailto:ALERTS@hdfcbank.net"
+    ]
+   },
+   "sender": "alerts@hdfcbank.net"
+  },
+  {
+   "name": "contact lookup uri only (sender is a saved contact)",
+   "extras": {
+    "android.people.list": [
+     {
+      "uri": "content://com.android.contacts/contacts/lookup/1"
+     }
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "no people fields at all (title, subject, body only)",
+   "extras": {
+    "android.title": "HDFC Bank",
+    "android.text": "Rs.250 debited a/c XX1234"
+   },
+   "sender": null
+  },
+  {
+   "name": "address only in title",
+   "extras": {
+    "android.title": "alerts@hdfcbank.net"
+   },
+   "sender": null
+  },
+  {
+   "name": "address only in text and big text",
+   "extras": {
+    "android.text": "From: alerts@hdfcbank.net",
+    "android.bigText": "alerts@hdfcbank.net"
+   },
+   "sender": null
+  },
+  {
+   "name": "display name with address in angle brackets",
+   "extras": {
+    "android.people": [
+     "HDFC Bank <alerts@hdfcbank.net>"
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "recipient account in subText is not a sender",
+   "extras": {
+    "android.subText": "me@gmail.com"
+   },
+   "sender": null
+  },
+  {
+   "name": "device owner (messagingUser) is not a sender",
+   "extras": {
+    "android.messagingUser": {
+     "uri": "mailto:me@gmail.com"
+    }
+   },
+   "sender": null
+  },
+  {
+   "name": "Person without uri",
+   "extras": {
+    "android.people.list": [
+     {
+      "uri": null
+     }
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "two different senders",
+   "extras": {
+    "android.people.list": [
+     {
+      "uri": "mailto:alerts@hdfcbank.net"
+     },
+     {
+      "uri": "mailto:x@evil.com"
+     }
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "one valid, one malformed",
+   "extras": {
+    "android.people.list": [
+     {
+      "uri": "mailto:alerts@hdfcbank.net"
+     },
+     {
+      "uri": "mailto:not an address"
+     }
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "unexpected shapes contribute nothing",
+   "extras": {
+    "android.people.list": [
+     7,
+     true,
+     {
+      "a": 1
+     }
+    ],
+    "android.messages": [
+     3,
+     {
+      "sender_person": 5
+     }
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "messaging sender display name only",
+   "extras": {
+    "android.messages": [
+     {
+      "sender": "HDFC Bank",
+      "text": "x"
+     }
+    ]
+   },
+   "sender": null
+  },
+  {
+   "name": "empty extras",
+   "extras": {},
+   "sender": null
+  }
+ ]
+}

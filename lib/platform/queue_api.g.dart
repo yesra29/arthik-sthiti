@@ -309,6 +309,53 @@ class GateConfigMessage {
   }
 }
 
+/// An installed app the device reports as an email client.
+class DetectedApp {
+  DetectedApp({required this.packageName, required this.label});
+
+  String packageName;
+
+  String label;
+
+  List<Object?> _toList() {
+    return <Object?>[packageName, label];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DetectedApp decode(Object result) {
+    result as List<Object?>;
+    return DetectedApp(
+      packageName: result[0]! as String,
+      label: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DetectedApp || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(packageName, other.packageName) &&
+        _deepEquals(label, other.label);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DetectedApp(packageName: $packageName, label: $label)';
+  }
+}
+
 /// What this build and device can currently capture.
 class CaptureStatus {
   CaptureStatus({
@@ -441,11 +488,14 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is GateConfigMessage) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    } else if (value is CaptureStatus) {
+    } else if (value is DetectedApp) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    } else if (value is PickedPdf) {
+    } else if (value is CaptureStatus) {
       buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    } else if (value is PickedPdf) {
+      buffer.putUint8(134);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -462,8 +512,10 @@ class _PigeonCodec extends StandardMessageCodec {
       case 131:
         return GateConfigMessage.decode(readValue(buffer)!);
       case 132:
-        return CaptureStatus.decode(readValue(buffer)!);
+        return DetectedApp.decode(readValue(buffer)!);
       case 133:
+        return CaptureStatus.decode(readValue(buffer)!);
+      case 134:
         return PickedPdf.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -621,6 +673,28 @@ class QueueHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as CaptureStatus;
+  }
+
+  /// Installed email clients, found with the standard `mailto:` intent query
+  /// (any manufacturer, no package list). Messaging apps and this app are
+  /// excluded. Detection only offers a choice; nothing is read until the user
+  /// turns an app on.
+  Future<List<DetectedApp>> detectedEmailApps() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.arthiq.QueueHostApi.detectedEmailApps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<DetectedApp>();
   }
 
   /// Opens the system notification-access settings page.

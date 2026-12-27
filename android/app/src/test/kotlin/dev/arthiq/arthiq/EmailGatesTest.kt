@@ -30,7 +30,10 @@ class EmailGatesTest {
         val f = fixture()
         val enabled = list(f.getJSONArray("enabledPackages")).toSet()
         val cfg = GateConfig.defaults().copy(
-            apps = GateConfig.DEFAULT_APPS.map { if (it.packageName in enabled) it.copy(enabled = true) else it },
+            // Email apps are chosen by the user from what the device detects; Gmail and Samsung
+            // Email are just examples, plus one made-up client and one that is left off.
+            apps = GateConfig.DEFAULT_APPS + enabled.map { NotificationApp(it, AppKind.EMAIL, true) } +
+                NotificationApp("com.samsung.android.email.provider", AppKind.EMAIL, false),
             emailSenders = list(f.getJSONArray("emailSenders")).toSet(),
         )
         val gates = CaptureGates(cfg)
@@ -46,12 +49,9 @@ class EmailGatesTest {
     }
 
     @Test
-    fun emailAppsStartDisabledAndCannotUsePlainNotificationGate() {
-        val email = GateConfig.DEFAULT_APPS.filter { it.kind == AppKind.EMAIL }
-        assertTrue(email.isNotEmpty())
-        assertTrue(email.none { it.enabled })
+    fun emailAppsCannotUsePlainNotificationGate() {
         val cfg = GateConfig.defaults().copy(
-            apps = GateConfig.DEFAULT_APPS.map { if (it.kind == AppKind.EMAIL) it.copy(enabled = true) else it },
+            apps = GateConfig.DEFAULT_APPS + NotificationApp("com.google.android.gm", AppKind.EMAIL, true),
         )
         val body = "Rs.250.00 debited from a/c XX1234 (UPI Ref No 534012345679)"
         assertEquals(GateDecision.REJECTED_PACKAGE, CaptureGates(cfg).checkNotification("com.google.android.gm", body))

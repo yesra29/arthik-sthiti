@@ -159,6 +159,18 @@ final ingestionProvider = NotifierProvider<IngestionController, int>(
   IngestionController.new,
 );
 
+/// Email clients installed on this device, discovered through the standard
+/// `mailto:` intent query rather than a package list.
+final detectedEmailAppsProvider = FutureProvider.autoDispose<List<DetectedApp>>(
+  (ref) async {
+    try {
+      return await ref.read(queueApiProvider).detectedEmailApps();
+    } catch (_) {
+      return const <DetectedApp>[]; // native side unavailable: offer none
+    }
+  },
+);
+
 /// Allow-listed packages that are actually installed on this device. Custom
 /// apps the user added by package name are always included.
 final installedAppsProvider = FutureProvider.autoDispose<Set<String>>((

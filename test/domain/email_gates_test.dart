@@ -20,9 +20,23 @@ void main() {
     (fixture['emailSenders'] as List).cast(),
   );
 
+  // No email app is built in: the device reports installed clients and the user
+  // enables the ones they use. Gmail is an example, Samsung Email is present
+  // but off, and org.example.mail stands for any other client.
   final apps = NotificationAppAllowlist([
-    for (final a in NotificationAppAllowlist.seeded().apps)
-      enabled.contains(a.packageName) ? a.copyWith(enabled: true) : a,
+    ...NotificationAppAllowlist.seeded().apps,
+    for (final p in enabled)
+      NotificationApp(
+        packageName: p,
+        label: p,
+        kind: NotificationAppKind.email,
+      ),
+    const NotificationApp(
+      packageName: 'com.samsung.android.email.provider',
+      label: 'Samsung Email',
+      kind: NotificationAppKind.email,
+      enabled: false,
+    ),
   ]);
   final gates = CaptureGates(
     senders: BankSenderAllowlist.seeded(),
@@ -45,16 +59,23 @@ void main() {
     }
   });
 
-  group('email apps are off by default and cannot use the plain notification gate', () {
+  group('email apps are user-chosen and cannot use the plain notification gate', () {
     const good =
         'Rs.2,450.00 debited from a/c XX1234 on 12-12-25 (UPI Ref No 534012345679)';
 
-    test('every seeded email app starts disabled', () {
-      final email = NotificationAppAllowlist.seeded().apps.where(
-        (a) => a.kind == NotificationAppKind.email,
+    test('no email app is built into the allowlist', () {
+      expect(
+        NotificationAppAllowlist.seeded().apps.where(
+          (a) => a.kind == NotificationAppKind.email,
+        ),
+        isEmpty,
       );
-      expect(email, isNotEmpty);
-      expect(email.every((a) => !a.enabled), isTrue);
+      expect(
+        Settings.defaults().apps.where(
+          (a) => a.kind == NotificationAppKind.email,
+        ),
+        isEmpty,
+      );
     });
 
     test('an enabled email app is rejected by checkNotification', () {
@@ -197,17 +218,25 @@ void main() {
   });
 
   group('settings persistence', () {
-    test('defaults: email apps off, seeded senders present', () {
+    test('defaults: no email app enabled, seeded senders present', () {
       final d = Settings.defaults();
       expect(d.emailSenders, isNotEmpty);
-      expect(
-        d.apps.where((a) => a.kind == NotificationAppKind.email && a.enabled),
-        isEmpty,
-      );
+      expect(d.apps.where((a) => a.kind == NotificationAppKind.email), isEmpty);
     });
 
     test('toGateConfig carries the kind and email senders', () {
-      final cfg = Settings.defaults().toGateConfig();
+      final cfg = Settings.defaults()
+          .copyWith(
+            apps: [
+              ...Settings.defaults().apps,
+              const NotificationApp(
+                packageName: 'org.example.mail',
+                label: 'Mail',
+                kind: NotificationAppKind.email,
+              ),
+            ],
+          )
+          .toGateConfig();
       expect(cfg.apps.any((a) => a.kind == 'email'), isTrue);
       expect(cfg.emailSenders, contains('hdfcbank.net'));
     });

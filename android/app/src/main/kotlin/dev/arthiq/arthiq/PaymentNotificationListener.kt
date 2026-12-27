@@ -1,11 +1,7 @@
 package dev.arthiq.arthiq
 
 import android.app.Notification
-import android.app.Person
 import android.content.ComponentName
-import android.os.Build
-import android.os.Bundle
-import android.os.Parcelable
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -37,7 +33,7 @@ class PaymentNotificationListener : NotificationListenerService() {
         val decision = if (app.kind == AppKind.EMAIL) {
             // Sender identity comes ONLY from structured `mailto:` person URIs.
             // Titles, subjects and body text (display names) are never trusted.
-            gates.checkEmailNotification(sbn.packageName, mailtoUris(extras), body)
+            gates.checkEmailNotification(sbn.packageName, NotificationSenderUris.collect(extras), body)
         } else {
             gates.checkNotification(sbn.packageName, body)
         }
@@ -52,28 +48,5 @@ class PaymentNotificationListener : NotificationListenerService() {
             receivedAt = sbn.postTime,
             origin = NotificationIdentity.of(sbn.packageName, sbn.key, sbn.postTime),
         )
-    }
-
-    /**
-     * Person URIs the notification declares (people list, messaging-style senders). Only strings
-     * are collected here; [EmailAddress.singleFromMailtoUris] decides what counts.
-     */
-    @Suppress("DEPRECATION")
-    private fun mailtoUris(extras: Bundle): List<String> {
-        val out = ArrayList<String>()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            extras.getParcelableArrayList<Parcelable>(Notification.EXTRA_PEOPLE_LIST)?.forEach {
-                (it as? Person)?.uri?.let(out::add)
-            }
-            (extras.getParcelableArray(Notification.EXTRA_MESSAGES))?.forEach { m ->
-                ((m as? Bundle)?.get("sender_person") as? Person)?.uri?.let(out::add)
-            }
-        }
-        when (val legacy = extras.get(Notification.EXTRA_PEOPLE)) {
-            is Array<*> -> legacy.filterIsInstance<String>().forEach(out::add)
-            is ArrayList<*> -> legacy.filterIsInstance<String>().forEach(out::add)
-            is String -> out.add(legacy)
-        }
-        return out
     }
 }
