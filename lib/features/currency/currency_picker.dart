@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ Future<String?> pickCurrency(
       children: [
         SizedBox(
           width: double.maxFinite,
-          height: 420,
+          height: 420.h,
           child: ListView(
             children: [
               for (final c in options)

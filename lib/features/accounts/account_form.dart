@@ -107,25 +107,33 @@ class _AccountDialogState extends State<_AccountDialog> {
             ),
             SizedBox(height: 12.h),
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _bank,
               decoration: InputDecoration(labelText: 'Bank (optional)'),
               items: [
                 DropdownMenuItem(value: null, child: Text('Not sure')),
                 for (final e in bankChoices.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  DropdownMenuItem(
+                    value: e.key,
+                    child: Text(e.value, overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: (v) => setState(() => _bank = v),
             ),
             SizedBox(height: 12.h),
             DropdownButtonFormField<String>(
               key: Key('account-currency'),
+              isExpanded: true,
               initialValue: _currency,
               decoration: InputDecoration(labelText: 'Account currency'),
               items: [
                 for (final c in Currency.all)
                   DropdownMenuItem(
                     value: c.code,
-                    child: Text('${c.code} · ${c.name}'),
+                    child: Text(
+                      '${c.code} · ${c.name}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (v) => setState(() => _currency = v ?? _currency),

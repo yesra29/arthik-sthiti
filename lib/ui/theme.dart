@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Arthiq palette, taken from the product design.
@@ -52,7 +53,7 @@ ThemeData buildTheme(Brightness brightness) {
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 24,
+        fontSize: 24.sp,
         fontWeight: FontWeight.w800,
         color: ink,
       ),
@@ -60,9 +61,9 @@ ThemeData buildTheme(Brightness brightness) {
     cardTheme: CardThemeData(
       color: card,
       elevation: 0,
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: EdgeInsets.symmetric(vertical: 6.h),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         side: BorderSide(color: scheme.outline),
       ),
     ),
@@ -71,7 +72,7 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       indicatorColor: sunshine,
       indicatorShape: const StadiumBorder(),
-      height: 72,
+      height: 72.h,
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(
           color: s.contains(WidgetState.selected)
@@ -82,7 +83,7 @@ ThemeData buildTheme(Brightness brightness) {
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontFamily: fontFamily,
-          fontSize: 12,
+          fontSize: 12.sp,
           fontWeight: s.contains(WidgetState.selected)
               ? FontWeight.w800
               : FontWeight.w600,
@@ -97,45 +98,49 @@ ThemeData buildTheme(Brightness brightness) {
       filled: true,
       fillColor: card,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         borderSide: BorderSide(color: scheme.outline),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         borderSide: BorderSide(color: scheme.outline),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: scheme.primary, width: 1.6),
+        borderRadius: BorderRadius.circular(16.r),
+        borderSide: BorderSide(color: scheme.primary, width: 1.6.w),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: dark ? sunshine : forest,
         foregroundColor: dark ? forest : cream,
-        minimumSize: const Size(0, 54),
-        textStyle: const TextStyle(
+        minimumSize: Size(0, 54.h),
+        textStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: FontWeight.w700,
-          fontSize: 16,
+          fontSize: 16.sp,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18.r),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
-        minimumSize: const Size(0, 54),
+        minimumSize: Size(0, 54.h),
         side: BorderSide(color: scheme.outline),
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: FontWeight.w700,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18.r),
+        ),
       ),
     ),
     chipTheme: ChipThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999.r)),
       side: BorderSide(color: scheme.outline),
       backgroundColor: card,
       labelStyle: TextStyle(
@@ -155,19 +160,19 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: card,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28.r)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: forest,
       contentTextStyle: const TextStyle(color: cream, fontFamily: fontFamily),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
     ),
   );
 }
@@ -217,22 +222,22 @@ class Pill extends StatelessWidget {
     final s = Theme.of(context).colorScheme;
     final color = fg ?? s.onSurface;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: bg ?? s.primaryContainer,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(999.r),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            Icon(icon, size: 12.r, color: color),
+            SizedBox(width: 4.w),
           ],
           Text(
             text,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 11.sp,
               fontWeight: FontWeight.w700,
               color: color,
             ),

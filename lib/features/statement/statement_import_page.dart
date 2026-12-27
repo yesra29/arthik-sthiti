@@ -332,6 +332,7 @@ class _State extends ConsumerState<StatementImportPage> {
       if (accounts.isNotEmpty)
         DropdownButtonFormField<int>(
           key: Key('statement-account'),
+          isExpanded: true,
           initialValue: _account?.id,
           decoration: InputDecoration(
             labelText:
@@ -342,7 +343,10 @@ class _State extends ConsumerState<StatementImportPage> {
             for (final a in accounts)
               DropdownMenuItem(
                 value: a.id,
-                child: Text('${a.nickname} ····${a.last4}'),
+                child: Text(
+                  '${a.nickname} ····${a.last4}',
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (id) {

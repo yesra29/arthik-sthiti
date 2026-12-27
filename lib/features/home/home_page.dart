@@ -524,8 +524,8 @@ class _Hero extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 16,
-            right: 16,
+            left: 16.w,
+            right: 16.w,
             bottom: -56,
             child: Row(
               children: [

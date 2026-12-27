@@ -284,7 +284,10 @@ class _ConfirmCurrencyState extends ConsumerState<_ConfirmCurrency> {
                 for (final c in options)
                   DropdownMenuItem(
                     value: c.code,
-                    child: Text(currencyLabel(c)),
+                    child: Text(
+                      currencyLabel(c),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (v) => setState(() => _choice = v),

@@ -212,6 +212,7 @@ class _TxnEditorState extends ConsumerState<_TxnEditor> {
           ),
           SizedBox(height: 8.h),
           DropdownButtonFormField<int>(
+            isExpanded: true,
             initialValue: accounts.any((a) => a.id == _accountId)
                 ? _accountId
                 : kOtherAccountId,
@@ -222,6 +223,7 @@ class _TxnEditorState extends ConsumerState<_TxnEditor> {
                   value: a.id,
                   child: Text(
                     a.isOther ? a.nickname : '${a.nickname} ••${a.last4}',
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],
@@ -230,6 +232,7 @@ class _TxnEditorState extends ConsumerState<_TxnEditor> {
           if (!isTransfer) ...[
             SizedBox(height: 8.h),
             DropdownButtonFormField<Category>(
+              isExpanded: true,
               initialValue: allCategories.contains(_category)
                   ? _category
                   : Category.uncategorised,

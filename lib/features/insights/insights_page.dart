@@ -175,7 +175,7 @@ class InsightsPage extends ConsumerWidget {
                         value: cats[i].value.toDouble(),
                         color: palette[i % palette.length],
                         title: '',
-                        radius: 36,
+                        radius: 36.r,
                       ),
                   ],
                 ),
@@ -185,7 +185,7 @@ class InsightsPage extends ConsumerWidget {
               ListTile(
                 dense: true,
                 leading: CircleAvatar(
-                  radius: 6,
+                  radius: 6.r,
                   backgroundColor: palette[i % palette.length],
                 ),
                 title: Text(cats[i].key),
