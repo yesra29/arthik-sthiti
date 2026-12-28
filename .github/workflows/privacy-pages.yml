@@ -1,0 +1,44 @@
+# Publishes ONLY docs/privacy-website/ to GitHub Pages, at
+#   https://yesra29.github.io/arthiq/privacy-policy/
+# Nothing else in the repository (including the rest of docs/) is published.
+#
+# One-time manual step: Settings > Pages > Build and deployment > Source =
+# "GitHub Actions".
+name: Privacy policy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/privacy-website/**'
+      - '.github/workflows/privacy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage the site (policy page only, under /privacy-policy/)
+        run: |
+          mkdir -p _site/privacy-policy
+          cp -r docs/privacy-website/. _site/privacy-policy/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

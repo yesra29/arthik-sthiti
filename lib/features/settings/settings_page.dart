@@ -15,6 +15,7 @@ import '../currency/currency_picker.dart';
 import '../currency/exchange_rates_page.dart';
 import '../statement/statement_import_page.dart';
 import 'background_capture_help_page.dart';
+import 'privacy_links.dart';
 import '../lock/lock_gate.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -459,6 +460,45 @@ class SettingsPage extends ConsumerWidget {
                 'No account, no server, no analytics. Message text is never '
                 'logged and OTPs are never stored.',
               ),
+            ),
+            ListTile(
+              key: Key('privacy-policy'),
+              leading: Icon(Icons.privacy_tip_outlined),
+              title: Text('Privacy Policy'),
+              subtitle: Text(
+                'Read how Arthiq accesses, processes and protects your '
+                'information.',
+              ),
+              trailing: Icon(Icons.open_in_new),
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final opened = await ref
+                    .read(urlOpenerProvider)
+                    .open(kPrivacyPolicyUrl);
+                if (!opened) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Could not open the Privacy Policy. You can read it at '
+                        '$kPrivacyPolicyUrl',
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
+            ListTile(
+              key: Key('support-contact'),
+              leading: Icon(Icons.mail_outline),
+              title: Text('Support and privacy'),
+              subtitle: Text('$kSupportEmail · tap to copy'),
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                await copySupportEmail();
+                messenger.showSnackBar(
+                  SnackBar(content: Text('Email address copied')),
+                );
+              },
             ),
           ]),
         ],
