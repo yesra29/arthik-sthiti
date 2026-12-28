@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arthiq Privacy Policy</title>
+<meta name="description" content="How the Arthiq Android app accesses, processes, stores and protects your information.">
+<link rel="canonical" href="https://yesra29.github.io/arthiq/privacy-policy/">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the policy</a>
+<header class="site"><div class="wrap">
+<img src="logo.png" alt="" width="48" height="48">
+<div><div class="name">Arthiq</div><div class="tag">Expenses tracked, automatically.</div></div>
+</div></header>
+<main id="content"><div class="wrap"><article class="card">
+<h1>Arthiq Privacy Policy</h1>
+<p class="meta"><strong>Effective date:</strong> 28 December 2026</p>
+<p class="meta"><strong>Application:</strong> Arthiq for Android</p>
+<p class="meta"><strong>Contact:</strong> <a href="mailto:fyesra0@gmail.com">fyesra0@gmail.com</a></p>
+<nav class="toc" aria-label="Contents"><details><summary>Contents</summary><ol><li><a href="#s1">Introduction</a></li><li><a href="#s2">Scope of This Policy</a></li><li><a href="#s3">Information Arthiq Accesses</a></li><li><a href="#s4">SMS Permissions and Bank Transaction Detection</a></li><li><a href="#s5">Financial App Notification Access</a></li><li><a href="#s6">Bank Email Notification Processing</a></li><li><a href="#s7">Financial Information and Transaction Records</a></li><li><a href="#s8">Account Information</a></li><li><a href="#s9">PDF Statement Imports</a></li><li><a href="#s10">Local Data Storage</a></li><li><a href="#s11">Data Retention</a></li><li><a href="#s12">Data Deletion</a></li><li><a href="#s13">Data Sharing and Third-Party Services</a></li><li><a href="#s14">Network Communication</a></li><li><a href="#s15">Security Practices</a></li><li><a href="#s16">Permissions and Your Controls</a></li><li><a href="#s17">Children&#x27;s Privacy</a></li><li><a href="#s18">International Users</a></li><li><a href="#s19">Changes to This Policy</a></li><li><a href="#s20">Contact Us</a></li></ol></details></nav>
+<h2 id="s1">1. Introduction</h2>
+<p>Arthiq is a personal spending tracker for Android. It builds a record of your spending and income from bank alerts that arrive on your phone and from bank statement PDFs that you choose to import. Arthiq is designed to keep that record on your phone.</p>
+<p>This Privacy Policy explains what Arthiq accesses, what it stores, how long it stores it, and the choices available to you. It describes how Arthiq 1.0.0 works. If you notice anything here that does not match how the app behaves, please let us know at the contact address in section 20.</p>
+<h2 id="s2">2. Scope of This Policy</h2>
+<h3>The app</h3>
+<p>This policy applies to the Arthiq Android app. Arthiq has no account, no sign-in and no Arthiq server. We do not receive your transactions, messages, notifications, statements or any other content from the app.</p>
+<h3>This page</h3>
+<p>This page has no login, sets no cookies of its own and contains no analytics or advertising. It is hosted on GitHub Pages. Like any web host, GitHub may process technical data, such as your IP address, when you visit. We do not control or receive that data; please see GitHub's own privacy statement.</p>
+<h2 id="s3">3. Information Arthiq Accesses</h2>
+<h3>Information from your phone</h3>
+<p>Arthiq accesses the following, only for the purposes described in this policy:</p>
+<ul><li><strong>Bank SMS messages</strong>, through the Android SMS permissions, to find bank transaction alerts.</li><li><strong>Notifications from financial apps that you approve</strong>, through Android's notification access, to find payment alerts.</li><li><strong>Notifications from email apps that you switch on</strong>, only when the sender is on Arthiq's list of bank email addresses and domains (a short built-in starting list that you can edit in Settings), to find bank transaction alerts.</li><li><strong>Bank statement PDFs that you pick</strong>, to read their transactions.</li><li><strong>Information you enter yourself</strong>, such as account nicknames, the last four digits of an account number, categories, notes, exchange rates and settings.</li><li><strong>Your device's screen lock or biometrics</strong>, only if you turn on App lock, to ask Android to confirm it is you.</li></ul>
+<h3>Information Arthiq does not access</h3>
+<p>Arthiq does not access your contacts, location, photos, camera, microphone, call log or the contents of your email inbox.</p>
+<h3>Where processing happens</h3>
+<p>All of this information is processed on your phone. Arthiq does not send it anywhere (see section 14).</p>
+<h2 id="s4">4. SMS Permissions and Bank Transaction Detection</h2>
+<h3>Permissions requested</h3>
+<p>Arthiq requests two Android permissions: <strong>RECEIVE_SMS</strong> and <strong>READ_SMS</strong>. It is not your default SMS app, and it does not send, write or delete messages.</p>
+<h3>Automatic capture (RECEIVE_SMS)</h3>
+<p>When an SMS arrives, Arthiq first checks the sender. Only senders on Arthiq's list of recognised bank sender names go any further; every other message is dropped immediately, without being read for content or stored. For a message from a recognised sender, Arthiq then checks that it looks like a debit or credit alert, and rejects one-time passwords (OTPs), promotions and other non-transaction text. Only a message that passes both checks is saved. This happens in the background, even when the app is closed.</p>
+<h3>SMS history import (READ_SMS)</h3>
+<p>If you choose "Import last 3 months of bank SMS" in Settings, Arthiq reads your SMS inbox for messages from the last three months (92 days) and applies the same two checks to each one. Messages that fail are discarded and are not stored. This happens only when you start the import.</p>
+<h3>How messages are checked</h3>
+<p>The checks are rule-based. They look for patterns such as an amount, a debit or credit word, and an account or reference, and they reject words typical of OTPs, offers and reminders. They are not perfect: a genuine alert can occasionally be missed, and an unusual message can occasionally be kept that should not have been. You can delete any transaction.</p>
+<h3>What is created from a message</h3>
+<p>A message that passes the checks is used to create a transaction: the amount, the date, whether the money came in or went out, a merchant or person if the message names one, a reference number if present, and the last four digits of an account if present. The message text and the sender name are also kept for a limited time (see section 11).</p>
+<h3>Turning SMS capture off</h3>
+<p>You can turn SMS capture off at any time by removing the SMS permission in Android settings. Arthiq continues to work with its other sources.</p>
+<h2 id="s5">5. Financial App Notification Access</h2>
+<p>Arthiq uses Android's notification access to notice payment alerts from financial apps, such as UPI and bank apps.</p>
+<h3>Which apps are read</h3>
+<p>Arthiq shows the supported financial apps that are installed on your phone, and you switch on the ones you want. You can also add an app by its package name. Notifications from any app that is not on the list and switched on are ignored before their text is read. Messaging apps, such as Google Messages, Samsung Messages, WhatsApp and Telegram, are blocked and cannot be added.</p>
+<h3>What is processed</h3>
+<p>For an approved app, Arthiq reads the notification text and checks that it is a debit or credit alert, rejecting OTPs and non-transaction text. If it passes, Arthiq keeps the text and the name of the app that posted it. Otherwise, the notification is dropped.</p>
+<h3>The scope of Android&#x27;s notification access</h3>
+<p>Android's notification access is broad by design: once you grant it, Android makes notifications from all apps available to Arthiq. It is Arthiq's own filtering that limits what is actually read, so the protection depends on that filtering working correctly.</p>
+<h3>Your control</h3>
+<p>You can switch each app off in Arthiq, or revoke notification access entirely in Android settings.</p>
+<h2 id="s6">6. Bank Email Notification Processing</h2>
+<p>Arthiq can capture bank transaction alerts that your email app shows as phone notifications. Arthiq does not log in to your email, open your inbox, ask for your email address or password, or synchronise or download email.</p>
+<h3>Off by default</h3>
+<p>Arthiq finds the email apps on your phone using Android's standard email-sending query. None is switched on until you choose it and agree to a disclosure.</p>
+<h3>Listed bank senders only</h3>
+<p>Arthiq identifies the sender from the sender details that the email app attaches to its notification. It does not rely on the display name or the text of the notification, which can be faked. If the sender cannot be established reliably, or is not on the bank-sender list (which you can edit in Settings), the notification is ignored without its text being used.</p>
+<h3>Transaction alerts only</h3>
+<p>A notification from a listed sender is also checked to be a debit or credit alert with an account or reference. OTPs, promotions and personal email are rejected.</p>
+<h3>What is kept</h3>
+<p>The notification text and the name of the email app are kept for a limited time (see section 11). The sender's email address is used to decide whether to accept the notification and is not stored with it.</p>
+<h3>Compatibility</h3>
+<p>Whether an email app provides the sender details that Arthiq needs depends on that app and on your Android version. Where it does not, Arthiq captures nothing from that app.</p>
+<h2 id="s7">7. Financial Information and Transaction Records</h2>
+<p>Arthiq's records, kept on your phone, include:</p>
+<ul><li><strong>Transactions:</strong> amount, currency, date, type (credit, debit, transfer or refund), category, merchant or person, note, reference number, where it came from (SMS, notification, email, statement or manual entry), and whether you edited or verified it.</li><li><strong>Foreign-currency details</strong> that you enter or confirm, including exchange rates you type in. Arthiq does not look up exchange rates online.</li><li><strong>Month summaries</strong> from imported statements (opening and closing balances).</li><li><strong>Settings,</strong> such as your preferred currency, approved apps and senders, and whether App lock is on.</li></ul>
+<p>This is personal financial information. It is stored only on your phone.</p>
+<h2 id="s8">8. Account Information</h2>
+<p>When you add an account, Arthiq asks for a nickname, an optional bank, and an account number or at least its last four digits. <strong>Only the last four digits are stored.</strong> Arthiq does not store the full number you type. Where a message contains the last four digits, they are used to link the transaction to the right account.</p>
+<h2 id="s9">9. PDF Statement Imports</h2>
+<h3>How an import works</h3>
+<p>When you choose "Import bank statement (PDF)":</p>
+<ol><li>Android's file picker opens, and you select one PDF. Arthiq receives only that file's contents, up to 25 MB.</li><li>The contents are held in your phone's memory while Arthiq reads them. Arthiq's own import process does not save a copy of the PDF or its extracted text. The PDF-reading component may handle data separately; see 'The original file' below.</li><li>If the PDF is password-protected, Arthiq asks you for the password and uses it once to open the file on your phone. The password is not saved.</li><li>Arthiq reads the text in the PDF on your phone and works out the transactions. It does not read scanned images, and it does not upload anything.</li><li>You see a preview and decide what to import.</li></ol>
+<h3>What is saved</h3>
+<p>Imported transactions are saved to your records. Arthiq also saves month opening and closing balances, and a one-way code for each imported row so that importing the same statement again does not create duplicates. These codes contain no description, amount or date.</p>
+<h3>The original file</h3>
+<p>Arthiq makes no copy of your PDF, so it has none to delete: <strong>the original file stays where you keep it,</strong> and you manage it yourself.</p>
+<p>Arthiq reads PDFs with a third-party PDF-reading component. Our review of that component found no sign that it writes your statement to storage, but we have not yet been able to confirm this on a real Android device. We therefore do not promise that no temporary data is ever created while a PDF is open.</p>
+<h2 id="s10">10. Local Data Storage</h2>
+<h3>Where your data is stored</h3>
+<p>Your records are kept in a database in Arthiq's private storage on your phone. Arthiq also keeps a short-term holding store, where incoming messages and notifications wait until they are saved, and a small file of settings.</p>
+<h3>Encryption</h3>
+<p><strong>Arthiq does not encrypt this database itself.</strong> Protection comes from:</p>
+<ul><li>Android's app sandbox, which stops other apps from reading Arthiq's private storage on a normal, unmodified device; and</li><li>your device's own storage encryption and screen lock, where your phone has them turned on. Most current Android phones encrypt storage by default, but this depends on your device and settings, and we do not control it.</li></ul>
+<p>These measures do not protect your data on a phone that is rooted, compromised or unlocked in someone else's hands, or against someone who can obtain the phone's data by other means. App lock (see section 15) asks Android to confirm it is you before showing the app; it is a screen gate and does not encrypt the data.</p>
+<h3>Backup and device transfer</h3>
+<p>Arthiq excludes its data from Android's cloud backup (Google Drive backup). On Android 12 and later, Arthiq allows its database, holding store and settings to move in a direct phone-to-phone transfer that you start between your own devices. If you use such a transfer, Android creates a copy of that data on the new phone. On Android 11 and earlier, Arthiq excludes its data from backup altogether.</p>
+<h2 id="s11">11. Data Retention</h2>
+<ul><li><strong>Transactions, accounts, month summaries, exchange rates and settings</strong> are kept on your phone until you delete them or remove the app.</li><li><strong>Message and notification text</strong> is kept after Arthiq has read it, then blanked once it is more than <strong>100 days</strong> old. The text is blanked only when Arthiq next processes captured items after that point, so the actual time may be longer. Until text has been processed, it is kept. The sender name or app name saved alongside it is not blanked.</li><li><strong>Items waiting in the holding store</strong> are removed as soon as they have been saved to your records.</li><li><strong>Technical markers</strong> that stop the same notification being saved twice are kept for 7 days. They contain no message text.</li><li><strong>Statement import codes</strong> are kept so that importing the same statement again does not create duplicates.</li><li><strong>Not kept:</strong> OTP messages and messages that fail the checks are not stored. Statement PDFs and their passwords are not stored by Arthiq.</li></ul>
+<h2 id="s12">12. Data Deletion</h2>
+<p>Arthiq has <strong>no single "delete all my data" button</strong>, and it has no account to delete. You can:</p>
+<ul><li>delete an individual transaction (open it and delete);</li><li>remove an account in Settings (its transactions move to "Other");</li><li>delete a stored exchange rate; or</li><li><strong>delete everything</strong> by uninstalling Arthiq, or by going to Android Settings &gt; Apps &gt; Arthiq &gt; Storage and choosing "Clear storage" (wording varies by device). This removes the database, holding store and settings from the phone.</li></ul>
+<h3>Limits of deletion</h3>
+<p>Not every item can be deleted individually. The saved message or notification text behind a transaction is kept separately from the transaction itself: <strong>deleting a transaction does not delete that saved text.</strong> The text is blanked only by the automatic 100-day process described in section 11 (the sender name or app name beside it is not blanked), or removed together with everything else by clearing Arthiq's storage or uninstalling.</p>
+<p>If you transferred your data to another phone, that copy is separate and must be removed there. Because we hold none of your data, we cannot delete it on your behalf.</p>
+<h2 id="s13">13. Data Sharing and Third-Party Services</h2>
+<p>Arthiq does not send your personal financial data to its own servers or to any third-party service, and it does not sell personal information. The only way your records can reach another device is a phone-to-phone transfer that you start yourself, as described in section 10. The app contains no analytics, advertising, crash-reporting or cloud services. It uses open-source components for storage, PDF reading, background work and device authentication; none of them can send data off your phone (see section 14).</p>
+<p>When you open this policy from the app, Android opens your web browser, and your browser contacts this page's host. That connection is made by your browser, not by Arthiq, and Arthiq sends no data with it.</p>
+<p>Arthiq 1.0.0 has no in-app feature for exporting or sending your records to another person or service.</p>
+<h2 id="s14">14. Network Communication</h2>
+<p>The released Arthiq app does not request Android's internet permission, so it cannot make network connections of its own. It does not fetch exchange rates, check for updates or contact any server. Updates are delivered through Google Play.</p>
+<p>The app does hold a related permission that lets Android tell it whether the phone is online. Android's background-work component requires it; Arthiq does not use it to send or receive anything. Test builds that are not distributed to users may differ.</p>
+<h2 id="s15">15. Security Practices</h2>
+<ul><li>SMS and notifications are filtered before anything is saved. Unwanted messages are dropped, not stored.</li><li>Message text is not written to logs.</li><li>An optional App lock asks for your fingerprint, face or screen lock when the app opens or returns from the background. It does not encrypt your data.</li><li>Arthiq's database is <strong>not</strong> encrypted by Arthiq (see section 10).</li></ul>
+<p>No method of storage is perfectly secure, and we do not claim that Arthiq protects against every threat. Keep your phone updated and locked.</p>
+<h2 id="s16">16. Permissions and Your Controls</h2>
+<div class="table-scroll" role="region" aria-label="Permissions table" tabindex="0"><table><thead><tr><th scope="col">Permission or access</th><th scope="col">What it is for</th><th scope="col">How to turn it off</th></tr></thead><tbody><tr><td>Receive SMS (RECEIVE_SMS)</td><td>Detect bank alerts as they arrive</td><td>Android Settings &gt; Apps &gt; Arthiq &gt; Permissions</td></tr><tr><td>Read SMS (READ_SMS)</td><td>The last-3-months history import that you start (live alerts use RECEIVE_SMS)</td><td>Same</td></tr><tr><td>Notification access</td><td>Detect alerts from financial apps and email apps you approve</td><td>Android Settings &gt; Notifications &gt; Notification access, or switch apps off in Arthiq</td></tr><tr><td>Biometrics / screen lock (USE_BIOMETRIC, USE_FINGERPRINT)</td><td>Optional App lock</td><td>Switch App lock off in Settings</td></tr><tr><td>Background work (WAKE_LOCK, FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, ACCESS_NETWORK_STATE)</td><td>Added by Android's background-work component so that captured alerts can be saved after they arrive; none reads personal data</td><td>Android battery and app settings</td></tr></tbody></table></div>
+<p>Android decides whether each permission is granted, and Arthiq reads only what Android grants. If you deny a permission, the rest of Arthiq still works: you can enter transactions by hand or import statements.</p>
+<h2 id="s17">17. Children&#x27;s Privacy</h2>
+<p>Arthiq is not directed to children, and we do not knowingly collect personal information from children.</p>
+<h2 id="s18">18. International Users</h2>
+<p>Arthiq works on your phone and has no servers, so the app does not send your information to any server of ours or to servers in other countries. If you use Android's direct phone-to-phone transfer, a copy of your data may move to your new device, as explained in section 10. It is available wherever Google Play distributes it. Local privacy laws may give you rights; because we hold none of your data, requests about data on your phone are answered by the controls described in sections 12 and 16. You are welcome to write to us at the contact address.</p>
+<h2 id="s19">19. Changes to This Policy</h2>
+<p>If Arthiq's handling of data changes, we will update this page and its effective date before or when the change is released and, where a change affects permissions or what Arthiq reads, show a new in-app disclosure. The current version is always available at <a href="https://yesra29.github.io/arthiq/privacy-policy/">https://yesra29.github.io/arthiq/privacy-policy/</a>.</p>
+<h2 id="s20">20. Contact Us</h2>
+<p>For questions about this policy or how Arthiq handles information, contact:</p>
+<p><strong>Email:</strong> <a href="mailto:fyesra0@gmail.com">fyesra0@gmail.com</a></p>
+</article></div></main>
+<footer><div class="wrap">Arthiq privacy policy · effective 28 December 2026 · <a href="mailto:fyesra0@gmail.com">fyesra0@gmail.com</a></div></footer>
+</body>
+</html>
