@@ -4,13 +4,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Where the public Privacy Policy lives. Change it here only.
 const String kPrivacyPolicyUrl =
-    'https://yesra29.github.io/arthiq/privacy-policy/';
+    'https://yesra29.github.io/arthik-sthiti/privacy-policy/';
 
 /// Support and privacy enquiries.
 const String kSupportEmail = 'fyesra0@gmail.com';
 
-/// Opens a web page outside the app, in the user's browser. Arthiq itself has
-/// no network permission, so the browser (not Arthiq) makes the request.
+/// Opens a web page outside the app, in the user's browser. Arthik Sthiti itself has
+/// no network permission, so the browser (not Arthik Sthiti) makes the request.
 abstract interface class UrlOpener {
   /// True when something was launched; false when nothing could open [url].
   Future<bool> open(String url);

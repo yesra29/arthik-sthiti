@@ -354,7 +354,7 @@ class SettingsPage extends ConsumerWidget {
               leading: Icon(Icons.mail_outline),
               title: Text('Only emails from banks you approve'),
               subtitle: Text(
-                'Off by default. Arthiq reads only the notification text, '
+                'Off by default. Arthik Sthiti reads only the notification text, '
                 'never your inbox or email account, and only when the sender '
                 'address is on the list below. If an email app does not '
                 'reveal the sender address, the notification is ignored.',
@@ -466,7 +466,7 @@ class SettingsPage extends ConsumerWidget {
               leading: Icon(Icons.privacy_tip_outlined),
               title: Text('Privacy Policy'),
               subtitle: Text(
-                'Read how Arthiq accesses, processes and protects your '
+                'Read how Arthik Sthiti accesses, processes and protects your '
                 'information.',
               ),
               trailing: Icon(Icons.open_in_new),

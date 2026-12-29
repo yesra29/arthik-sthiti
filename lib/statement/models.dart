@@ -101,10 +101,10 @@ class StatementException implements Exception {
     StatementProblem.passwordRequired => 'This PDF is password protected.',
     StatementProblem.wrongPassword => 'That password did not open the PDF.',
     StatementProblem.scanned =>
-      'This looks like a scanned or image-only PDF. Arthiq cannot read '
+      'This looks like a scanned or image-only PDF. Arthik Sthiti cannot read '
           'scanned statements. Download the text version from your bank.',
     StatementProblem.unsupportedBank =>
-      'Arthiq does not recognise this statement layout yet. Supported banks: '
+      'Arthik Sthiti does not recognise this statement layout yet. Supported banks: '
           'HDFC, ICICI, SBI, Axis and Kotak.',
     StatementProblem.noTransactions =>
       'No transactions could be read from this statement.',

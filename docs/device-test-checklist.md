@@ -45,23 +45,23 @@ message text you used**. None of them may appear (see T-PRIV-01).
    anyway" (it is your own build).
 2. **Restricted settings (Android 13+, One UI 5+).** A sideloaded app is
    blocked from Notification access and may be blocked from SMS permission
-   until you allow it: Settings > Apps > Arthiq > top-right (three dots) >
+   until you allow it: Settings > Apps > Arthik Sthiti > top-right (three dots) >
    **Allow restricted settings**, then grant the permission. If the toggle is
    greyed out, this is why. Note whether you had to do this (it will not apply
    to a Play install).
 3. **Notification access:** Settings > Notifications > Advanced settings >
-   Device & app notifications (wording varies by One UI version) > Arthiq.
+   Device & app notifications (wording varies by One UI version) > Arthik Sthiti.
 4. **Samsung Messages / Google Messages:** note which is your default SMS app.
-   Arthiq must work with either.
+   Arthik Sthiti must work with either.
 5. Do **not** change battery settings yet. T-BAT tests start from the default.
 
 ## 2. Test data you can create safely
 
 - **Real bank SMS and payment-app notification:** make a UPI payment of INR 1 to
-  yourself or a friend from an account Arthiq knows. This produces a real bank
+  yourself or a friend from an account Arthik Sthiti knows. This produces a real bank
   SMS (debit) and a notification from the payment app. Receive INR 1 for a
   credit.
-- **Account setup in Arthiq first:** add the account with the right last 4
+- **Account setup in Arthik Sthiti first:** add the account with the right last 4
   digits and bank before testing capture.
 - **No real SMS available for a case?** Use a **debug build** (`flutter run
   --flavor full` or `flutter build apk --debug --flavor full`) and inject a
@@ -79,8 +79,8 @@ adb shell am broadcast -a dev.arthiq.arthiq.DEBUG_INJECT \
 ## 3. SMS capture
 
 ### T-SMS-01 Live debit SMS (app running)
-1. Open Arthiq. Pay INR 1 by UPI from an added account.
-2. Wait for the bank SMS. Return to Arthiq.
+1. Open Arthik Sthiti. Pay INR 1 by UPI from an added account.
+2. Wait for the bank SMS. Return to Arthik Sthiti.
 
 Expected: one new debit of INR 1.00 on the right account, no prompt asking you
 to confirm it, category/merchant plausible, within about 1 minute of the SMS.
@@ -89,9 +89,9 @@ the amount differs.
 Evidence: screenshot of the transaction detail; time of SMS vs time shown.
 
 ### T-SMS-02 Live SMS with the app swiped away
-1. Recent apps > swipe Arthiq away (do not Force stop).
-2. Trigger a debit. Do not open Arthiq for 5 minutes.
-3. Open Arthiq.
+1. Recent apps > swipe Arthik Sthiti away (do not Force stop).
+2. Trigger a debit. Do not open Arthik Sthiti for 5 minutes.
+3. Open Arthik Sthiti.
 
 Expected: the transaction is there, and Settings > "Waiting to process" is 0
 (or drops to 0 within seconds of opening).
@@ -113,7 +113,7 @@ Fail if: any appears as a transaction, or an OTP is visible in any screen.
 Evidence: transactions list screenshot after each.
 
 ### T-SMS-05 SMS permission denied
-Deny SMS permission when asked (or revoke it in Settings > Apps > Arthiq >
+Deny SMS permission when asked (or revoke it in Settings > Apps > Arthik Sthiti >
 Permissions). Expected: app still opens; manual add works; Settings shows SMS
 capture as not granted; notification capture still works. Fail if: crash or a
 nag loop.
@@ -139,7 +139,7 @@ Receive a notification from an app not in the list (e.g. a chat app message
 containing "Rs 100 debited"). Expected: no transaction.
 
 ### T-NOT-03 Access revoked / re-granted
-Turn Arthiq's notification access off in system settings. Expected: Arthiq
+Turn Arthik Sthiti's notification access off in system settings. Expected: Arthik Sthiti
 Settings shows access disabled. Turn it back on: capture resumes without
 restarting the phone. Fail if the listener never reconnects.
 
@@ -185,7 +185,7 @@ transactions. Fail if merged into one. Then repeat with a payment app that
 posts a notification only (turn SMS permission off first, or use an app whose
 bank SMS you do not receive) and pay INR 1 to the same payee twice **within
 two minutes**. Expected: two transactions, each with its own notification.
-Fail if only one appears. Arthiq no longer treats identical notification text
+Fail if only one appears. Arthik Sthiti no longer treats identical notification text
 as proof of a repeat.
 Evidence: Transactions list screenshot (amounts and times visible).
 
@@ -213,13 +213,13 @@ credit.
 
 ### T-XFER-02 Credit-card bill payment
 Pay your credit card bill (any amount you choose) from a bank account.
-Observation only: record whether Arthiq treats it as spending (expected: debit)
+Observation only: record whether Arthik Sthiti treats it as spending (expected: debit)
 and whether the card's credit SMS appears. Do not fail the test on this.
 
 ### T-REF-01 A refund is never classified automatically
 Get a small refund (or ask a friend to send you INR 1 back for a payment you
 made). Expected: the credit appears as an ordinary **Credit** and counts as
-income. Arthiq must not label it a refund by itself, whatever the SMS or
+income. Arthik Sthiti must not label it a refund by itself, whatever the SMS or
 notification says.
 
 ### T-REF-02 Mark a credit as a refund (unmatched)
@@ -260,8 +260,8 @@ leaves the refund as unmatched.
 ## 8. WorkManager and background execution
 
 ### T-BG-01 Background import with app closed
-Swipe Arthiq away. Trigger a debit (SMS). Keep the screen off for 2 minutes. Do
-not open the app. Then check via Settings > Battery (Arthiq background usage)
+Swipe Arthik Sthiti away. Trigger a debit (SMS). Keep the screen off for 2 minutes. Do
+not open the app. Then check via Settings > Battery (Arthik Sthiti background usage)
 or, with adb, `dumpsys jobscheduler`.
 Expected: the job `arthiq-drain` ran or is scheduled; opening the app shows the
 transaction with "Waiting to process" at 0.
@@ -283,20 +283,20 @@ Open it later. Expected: three transactions, no duplicates, no missing ones.
 ## 9. Reboot recovery
 
 ### T-REB-01 Data survives restart
-Note the transaction count and a total. Restart the phone, open Arthiq.
+Note the transaction count and a total. Restart the phone, open Arthik Sthiti.
 Expected: identical data; app lock (if enabled) asks for authentication.
 
 ### T-REB-02 Capture without opening the app after reboot
-Restart the phone. **Do not open Arthiq.** Receive a debit SMS. Wait 5 minutes,
-then open Arthiq.
+Restart the phone. **Do not open Arthik Sthiti.** Receive a debit SMS. Wait 5 minutes,
+then open Arthik Sthiti.
 Expected: the transaction is present.
 Fail if: missing. Then check whether notification access is still enabled
 (T-NOT-03) and report.
 
 ### T-REB-03 Force stop
-Settings > Apps > Arthiq > Force stop. Receive a debit SMS. Open Arthiq.
+Settings > Apps > Arthik Sthiti > Force stop. Receive a debit SMS. Open Arthik Sthiti.
 Expected by Android design: **the SMS received while force-stopped is not
-delivered** to Arthiq; the app runs normally afterwards and later messages are
+delivered** to Arthik Sthiti; the app runs normally afterwards and later messages are
 captured. This is a platform limit, not a defect. Record what happened.
 
 ## 10. Battery optimisation restrictions (Samsung)
@@ -307,14 +307,14 @@ restricted states, then the recommended one.
 | Step | Setting (Settings > Battery > Background usage limits) |
 |---|---|
 | B0 | Defaults. Note whether "Put unused apps to sleep" is on. |
-| B1 | Add Arthiq to "Sleeping apps". |
-| B2 | Add Arthiq to "Deep sleeping apps". |
+| B1 | Add Arthik Sthiti to "Sleeping apps". |
+| B2 | Add Arthik Sthiti to "Deep sleeping apps". |
 | B3 | Remove it from both and set it to "Never sleeping apps". |
-| B4 | Settings > Apps > Arthiq > Battery: choose "Restricted", then "Unrestricted". |
+| B4 | Settings > Apps > Arthik Sthiti > Battery: choose "Restricted", then "Unrestricted". |
 
 For each step: swipe the app away, wait 15 minutes with the screen off (longer,
 e.g. overnight, is better), trigger one debit SMS, then wait 5 minutes and open
-Arthiq.
+Arthik Sthiti.
 
 Record per step: captured at all (SMS)? imported before opening (check
 "Waiting to process" on opening: 0 right away means the background worker ran)?
@@ -327,7 +327,7 @@ under deep sleep; record it and what recovers it.
 Evidence: screenshots of each setting; a table of results.
 
 Then write the instruction the app should show users for their phone (for
-example "set Arthiq to Unrestricted battery use"), based on what worked.
+example "set Arthik Sthiti to Unrestricted battery use"), based on what worked.
 
 ## 11. PDF picker and statement import
 
@@ -384,11 +384,11 @@ Pick a non-statement PDF (a bill), a corrupt file, and a PDF over 25 MB.
 Expected: a clear message each time; no crash; nothing imported.
 
 ### T-PDF-10 No leftovers
-After each import or failure: Settings > Apps > Arthiq > Storage shows "Cache"
+After each import or failure: Settings > Apps > Arthik Sthiti > Storage shows "Cache"
 near zero; My Files > Android > data > (may be restricted). With adb:
 `adb shell run-as dev.arthiq.arthiq.full find . -name "*.pdf"` (debug builds
 only) should return nothing. The original PDF in Downloads is yours to keep;
-Arthiq only reads it.
+Arthik Sthiti only reads it.
 
 ### T-PDF-11 Large statement
 Import a statement with 200 or more rows. Expected: completes in well under
@@ -398,7 +398,7 @@ a minute, UI not frozen.
 Only if one of your real statements prints headings like "Withdrawal" over
 "Amt.". Import it. Expected: either every row is read with the right debit,
 credit and balance columns (compare the total debits, total credits and the
-closing balance in the preview with the printed statement), or Arthiq says the
+closing balance in the preview with the printed statement), or Arthik Sthiti says the
 headings "could not be matched to columns with confidence" and imports nothing
 from that page. Fail if rows import with money in the wrong column, or credits
 and debits swapped. Do not treat success on one statement as proof for that
@@ -473,7 +473,7 @@ captures still arrive while locked.
 
 ### T-PERS-05 Uninstall
 Uninstall; reinstall. Expected: a clean first run (no data); nothing left in
-Downloads from Arthiq.
+Downloads from Arthik Sthiti.
 
 ## 14. Privacy checks
 
@@ -483,8 +483,8 @@ used, merchant names, account last-4 digits, UPI refs, the statement
 password, and OTP digits. Expected: none present.
 
 ### T-PRIV-02 No network
-Settings > Connections > Data usage > Mobile data usage > Arthiq (or Apps >
-Arthiq > Mobile data) shows **0 bytes** after a day of use. On a debug
+Settings > Connections > Data usage > Mobile data usage > Arthik Sthiti (or Apps >
+Arthik Sthiti > Mobile data) shows **0 bytes** after a day of use. On a debug
 install `adb shell dumpsys package dev.arthiq.arthiq.full | grep -i INTERNET`
 should print nothing for a release build.
 
@@ -517,7 +517,7 @@ app that does not provide one captures nothing (it fails closed).
 ### T-EML-01 Sender exposure per email app
 With a debug build, enable the debug email probe and run `adb logcat -s ArthiqEmailProbe` (see docs/email-notification-capture.md); `singleValidMailtoSender=true` means the app exposes a usable sender. Then enable one email app in Settings > Approved bank email notifications. Send
 yourself a mail from an address on the list (or add your own test address) and
-check whether Arthiq captures it. If nothing is captured, that app does not
+check whether Arthik Sthiti captures it. If nothing is captured, that app does not
 expose the sender address; record the app and version. Do not weaken the gate.
 
 ### T-EML-02 Display-name spoof is ignored

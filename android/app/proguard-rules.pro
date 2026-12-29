@@ -5,7 +5,7 @@
 # the constructor as unused and the app dies at start-up inside
 # androidx.startup.InitializationProvider:
 #   NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []
-# Arthiq has no other Room database, so this one rule is all that is needed.
+# Arthik Sthiti has no other Room database, so this one rule is all that is needed.
 -keepclassmembers class androidx.work.impl.WorkDatabase_Impl {
     <init>();
 }

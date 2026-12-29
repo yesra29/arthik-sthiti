@@ -1,7 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Arthiq palette, taken from the product design.
+/// Arthik Sthiti palette, taken from the product design.
 const forest = Color(0xFF132E25);
 const cream = Color(0xFFFAFDF2);
 const limeBg = Color(0xFFF2F6D8);
@@ -248,7 +248,7 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// The Arthiq mark.
+/// The Arthik Sthiti mark.
 class ArthiqLogo extends StatelessWidget {
   const ArthiqLogo({super.key, this.size = 64});
   final double size;
@@ -258,6 +258,6 @@ class ArthiqLogo extends StatelessWidget {
     width: size,
     height: size,
     filterQuality: FilterQuality.medium,
-    semanticLabel: 'Arthiq',
+    semanticLabel: 'Arthik Sthiti',
   );
 }

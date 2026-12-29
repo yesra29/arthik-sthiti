@@ -9,7 +9,7 @@ notifications. Nothing here is specific to a manufacturer or an email app.
    `SENDTO` intent (standard package-visibility query in the manifest). Those
    are offered in Settings > Approved bank email notifications. No email app
    is named in code; Gmail, Samsung Email and any other client are treated the
-   same. Messaging apps and Arthiq itself are excluded.
+   same. Messaging apps and Arthik Sthiti itself are excluded.
 2. **Opt-in.** Every detected app starts OFF. Turning one on shows a disclosure
    and stores it as an email-kind app.
 3. **Standard API only.** Notifications arrive through the existing
@@ -50,8 +50,8 @@ The gate logic lives in `Gates.kt` / `gates.dart`; payload parsing in
 - **Email app.** Support depends on the app exposing a `mailto:` person URI.
   Apps that show only a display name, or a contact-lookup URI when the sender
   is a saved contact, capture nothing. This cannot be fixed without trusting
-  display names, which Arthiq will not do.
-- **Spoofing.** The address is the From header the app reports. Arthiq cannot
+  display names, which Arthik Sthiti will not do.
+- **Spoofing.** The address is the From header the app reports. Arthik Sthiti cannot
   check SPF/DKIM from a notification. The content gate and the allowlist limit
   the effect to a wrong entry in the user's own local data.
 - **Android version.** `Person` URIs (`android.people.list`, `sender_person`)
@@ -78,7 +78,7 @@ The gate logic lives in `Gates.kt` / `gates.dart`; payload parsing in
 detected email client, only field names Android itself defines, field type
 names, element counts, and booleans such as `singleValidMailtoSender`. Unknown
 field names are counted, not printed. It never reads titles, text or URI
-values. Enable "Arthiq email probe (debug)" in notification access, then run:
+values. Enable "Arthik Sthiti email probe (debug)" in notification access, then run:
 
 ```
 adb logcat -s ArthiqEmailProbe

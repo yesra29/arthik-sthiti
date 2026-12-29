@@ -8,7 +8,7 @@ import '../../state/providers.dart';
 import '../../ui/theme.dart';
 import 'account_form.dart';
 
-/// "Linked Accounts": every account Arthiq matches alerts against.
+/// "Linked Accounts": every account Arthik Sthiti matches alerts against.
 class LinkedAccountsPage extends ConsumerWidget {
   const LinkedAccountsPage({super.key});
 
@@ -46,7 +46,7 @@ class LinkedAccountsPage extends ConsumerWidget {
               padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 16.h),
               children: [
                 Text(
-                  'Arthiq matches payment alerts to these accounts using the '
+                  'Arthik Sthiti matches payment alerts to these accounts using the '
                   'last 4 digits, and treats money moved between them as '
                   'transfers, not spending.',
                   style: TextStyle(color: mutedGreen, fontSize: 13.sp),

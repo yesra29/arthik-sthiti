@@ -9,7 +9,7 @@ import '../../ui/format.dart';
 import '../../ui/theme.dart';
 import 'currency_picker.dart';
 
-/// Manual exchange rates. Nothing is fetched: Arthiq has no network access
+/// Manual exchange rates. Nothing is fetched: Arthik Sthiti has no network access
 /// for currency conversion, so every rate here was typed by the user.
 class ExchangeRatesPage extends ConsumerWidget {
   const ExchangeRatesPage({super.key});

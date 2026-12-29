@@ -381,7 +381,7 @@ class StatementParser {
     }
     for (final n in unclearPages.toList()..sort()) {
       warnings.add(
-        'Page $n has a table heading Arthiq could not read with confidence, '
+        'Page $n has a table heading Arthik Sthiti could not read with confidence, '
         'so that page was not imported.',
       );
     }

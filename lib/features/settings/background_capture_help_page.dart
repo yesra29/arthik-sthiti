@@ -19,19 +19,19 @@ class BackgroundCaptureHelpPage extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
         children: [
           const _Para(
-            'Arthiq reads payment notifications and bank SMS on this phone '
+            'Arthik Sthiti reads payment notifications and bank SMS on this phone '
             'only. If a payment is missing, one of the three things below may '
             'be the reason. None of them is required to use the app, and '
-            'Arthiq never changes them for you.',
+            'Arthik Sthiti never changes them for you.',
           ),
           const SectionTitle('1. Notification access'),
           const _Steps(
             [
               'Open Android Settings and search for "Device & app notifications" '
                   '(on Samsung: Settings > Notifications > Advanced settings).',
-              'Choose Arthiq and switch it on.',
+              'Choose Arthik Sthiti and switch it on.',
               'If the switch is greyed out after installing from a file '
-                  'instead of Google Play, open Settings > Apps > Arthiq, tap '
+                  'instead of Google Play, open Settings > Apps > Arthik Sthiti, tap '
                   'the ⋮ menu and choose "Allow restricted settings", then '
                   'try again. Android 13 and newer only.',
             ],
@@ -40,7 +40,7 @@ class BackgroundCaptureHelpPage extends StatelessWidget {
           const SectionTitle('2. SMS permission'),
           const _Steps(
             [
-              'Open Settings > Apps > Arthiq > Permissions.',
+              'Open Settings > Apps > Arthik Sthiti > Permissions.',
               'Choose SMS and allow it.',
             ],
             note:
@@ -51,14 +51,14 @@ class BackgroundCaptureHelpPage extends StatelessWidget {
           const SectionTitle('3. Battery restrictions (Samsung)'),
           const _Steps(
             [
-              'Open Settings > Apps > Arthiq > Battery and choose '
+              'Open Settings > Apps > Arthik Sthiti > Battery and choose '
                   '"Unrestricted", or "Optimised" if you prefer. "Restricted" '
-                  'can stop Arthiq from working in the background.',
+                  'can stop Arthik Sthiti from working in the background.',
               'Open Settings > Battery (or Battery and device care) > '
-                  'Background usage limits. If Arthiq is listed under '
+                  'Background usage limits. If Arthik Sthiti is listed under '
                   '"Sleeping apps" or "Deep sleeping apps", remove it.',
-              'Turn off "Auto-disable unused apps" for Arthiq, in Settings > '
-                  'Apps > Arthiq, if that switch is present.',
+              'Turn off "Auto-disable unused apps" for Arthik Sthiti, in Settings > '
+                  'Apps > Arthik Sthiti, if that switch is present.',
             ],
             note:
                 'Optional. On Android versions before 12 or on other phone '
@@ -68,10 +68,10 @@ class BackgroundCaptureHelpPage extends StatelessWidget {
           const _Para(
             'Even with these settings, Android may delay or stop background '
             'work to save battery, after a restart, or if you force-stop the '
-            'app. Arthiq cannot promise uninterrupted capture.',
+            'app. Arthik Sthiti cannot promise uninterrupted capture.',
           ),
           const _Para(
-            'Bank SMS received while Arthiq could not run can be recovered: '
+            'Bank SMS received while Arthik Sthiti could not run can be recovered: '
             'Settings > "Import last 3 months of bank SMS". A notification '
             'that was missed cannot be recovered, but you can add that '
             'payment by hand or import your bank statement (PDF).',

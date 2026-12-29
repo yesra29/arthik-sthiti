@@ -74,7 +74,7 @@ void main() {
   test('the policy URL is exactly the published one', () {
     expect(
       kPrivacyPolicyUrl,
-      'https://yesra29.github.io/arthiq/privacy-policy/',
+      'https://yesra29.github.io/arthik-sthiti/privacy-policy/',
     );
     expect(kSupportEmail, 'fyesra0@gmail.com');
   });
@@ -89,7 +89,7 @@ void main() {
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(
       find.text(
-        'Read how Arthiq accesses, processes and protects your information.',
+        'Read how Arthik Sthiti accesses, processes and protects your information.',
       ),
       findsOneWidget,
     );

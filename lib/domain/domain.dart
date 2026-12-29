@@ -1,4 +1,4 @@
-/// Arthiq domain logic. Pure Dart: no Flutter, no database.
+/// Arthik Sthiti domain logic. Pure Dart: no Flutter, no database.
 library;
 
 export 'account_mapper.dart';

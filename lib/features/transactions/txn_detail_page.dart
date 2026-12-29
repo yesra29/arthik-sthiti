@@ -271,7 +271,7 @@ class _ConfirmCurrencyState extends ConsumerState<_ConfirmCurrency> {
             SizedBox(height: 4.h),
             Text(
               'The message used a symbol that several currencies share, so '
-              'Arthiq did not guess. It is left out of totals until you confirm.',
+              'Arthik Sthiti did not guess. It is left out of totals until you confirm.',
               style: TextStyle(fontSize: 12.sp, color: mutedGreen),
             ),
             SizedBox(height: 8.h),
@@ -409,7 +409,7 @@ class _RefundSectionState extends ConsumerState<_RefundSection> {
             SizedBox(height: 4.h),
             Text(
               'Marking it as a refund takes it out of income and subtracts it '
-              'from spending. Arthiq never does this by itself.',
+              'from spending. Arthik Sthiti never does this by itself.',
               style: TextStyle(fontSize: 12.sp, color: mutedGreen),
             ),
             SizedBox(height: 8.h),
@@ -560,7 +560,7 @@ class _RefundSectionState extends ConsumerState<_RefundSection> {
         Padding(
           padding: EdgeInsets.only(top: 6.h),
           child: Text(
-            'Arthiq cannot compare these amounts because a conversion is '
+            'Arthik Sthiti cannot compare these amounts because a conversion is '
             'missing.',
             style: TextStyle(fontSize: 12.sp, color: mutedGreen),
           ),

@@ -46,7 +46,7 @@ void main() {
         .toSet();
     for (final u in refs) {
       expect(
-        u.startsWith('https://yesra29.github.io/arthiq/'),
+        u.startsWith('https://yesra29.github.io/arthik-sthiti/'),
         isTrue,
         reason: 'external reference $u',
       );
@@ -104,7 +104,7 @@ void main() {
     expect(flow, contains('path: _site'));
     expect(
       kPrivacyPolicyUrl,
-      'https://yesra29.github.io/arthiq/privacy-policy/',
+      'https://yesra29.github.io/arthik-sthiti/privacy-policy/',
     );
   });
 }

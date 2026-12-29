@@ -1,6 +1,6 @@
 /// Manual exchange rates and integer currency conversion.
 ///
-/// Rates are entered by the user; Arthiq never fetches them. A rate is stored
+/// Rates are entered by the user; Arthik Sthiti never fetches them. A rate is stored
 /// as an integer scaled by 10^8 (`rateE8`), so no floating point is involved:
 /// 1 unit of [ExchangeRate.base] equals `rateE8 / 1e8` units of
 /// [ExchangeRate.quote].

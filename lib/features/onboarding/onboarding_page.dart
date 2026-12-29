@@ -85,7 +85,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       SizedBox(height: 20.h),
       Center(
         child: Text(
-          'Arthiq',
+          'Arthik Sthiti',
           style: Theme.of(context).textTheme.displaySmall
               ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1),
         ),
@@ -107,7 +107,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       ),
       SizedBox(height: 8.h),
       Text(
-        'Arthiq reads eligible bank SMS and payment alerts on your phone to '
+        'Arthik Sthiti reads eligible bank SMS and payment alerts on your phone to '
         'organize your income and spending, without manual entry.',
       ),
       SizedBox(height: 24.h),
@@ -141,7 +141,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         ),
         SizedBox(height: 8.h),
         Text(
-          'We only need your bank name and the last 4 digits so Arthiq can match '
+          'We only need your bank name and the last 4 digits so Arthik Sthiti can match '
           'incoming alerts and detect self-transfers. Full account numbers are '
           'never stored or requested.',
         ),
@@ -186,7 +186,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         ),
         SizedBox(height: 8.h),
         Text(
-          'Everything stays on your phone. Arthiq listens only to notifications '
+          'Everything stays on your phone. Arthik Sthiti listens only to notifications '
           'from eligible bank and payment apps. Personal chats and other apps '
           'are ignored.',
         ),
@@ -228,9 +228,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         SizedBox(height: 4.h),
         Text(
           'Android may pause background apps to save battery, which can delay or '
-          'miss payment alerts. Set Arthiq to Unrestricted, and allow '
+          'miss payment alerts. Set Arthik Sthiti to Unrestricted, and allow '
           'auto-start on Xiaomi, Oppo, Vivo, Realme, OnePlus and Samsung. '
-          'Arthiq also catches up every time you open it.',
+          'Arthik Sthiti also catches up every time you open it.',
         ),
       ],
     );

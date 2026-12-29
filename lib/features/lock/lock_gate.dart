@@ -33,7 +33,7 @@ class DeviceAuthenticator implements Authenticator {
   Future<bool> authenticate() async {
     try {
       if (!await isAvailable()) return false;
-      return await _auth.authenticate(localizedReason: 'Unlock Arthiq');
+      return await _auth.authenticate(localizedReason: 'Unlock Arthik Sthiti');
     } catch (_) {
       return false;
     }
@@ -110,7 +110,7 @@ class _LockGateState extends ConsumerState<LockGate>
               ArthiqLogo(size: 96.r),
               SizedBox(height: 16.h),
               Text(
-                'Arthiq',
+                'Arthik Sthiti',
                 style: TextStyle(
                   color: cream,
                   fontSize: 32.sp,

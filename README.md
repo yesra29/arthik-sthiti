@@ -1,4 +1,4 @@
-# Arthiq
+# Arthik Sthiti
 
 A personal, local-first spending tracker for Android. It watches your bank and
 payment alerts, records every credit and debit automatically, and shows
@@ -137,7 +137,7 @@ flutter run --flavor full    # personal flavour (applicationId ...arthiq.full)
 
 `store` is the default flavour, so the IDE's Run button works. To run `full`
 from Android Studio, edit the run configuration and put `--flavor full` in
-"Additional run args". After installing, open Arthiq and grant notification
+"Additional run args". After installing, open Arthik Sthiti and grant notification
 access when onboarding asks. To exercise capture without a real payment, a
 debug build accepts an injected test message (the gates still apply).
 

@@ -74,9 +74,9 @@ Future<bool> confirmSmsDisclosure(BuildContext context) => _show(
   context,
   key: const Key('sms-disclosure'),
   icon: Icons.sms_outlined,
-  title: 'Arthiq reads your bank SMS',
+  title: 'Arthik Sthiti reads your bank SMS',
   points: const [
-    'Arthiq reads incoming SMS and, if you choose, your last 3 months of SMS, '
+    'Arthik Sthiti reads incoming SMS and, if you choose, your last 3 months of SMS, '
         'to find bank and card transaction messages. This works even when the '
         'app is closed.',
     'Only messages from recognised bank senders that contain a transaction '
@@ -84,7 +84,7 @@ Future<bool> confirmSmsDisclosure(BuildContext context) => _show(
     'One-time passwords (OTPs) and personal messages are never stored.',
     'All of this stays on your phone. Nothing is uploaded, shared or sold, and '
         'there is no account or server.',
-    'This is used only to build your spending record, which is Arthiq\'s main '
+    'This is used only to build your spending record, which is Arthik Sthiti\'s main '
         'purpose. You can turn it off any time in Android settings.',
   ],
 );
@@ -94,9 +94,9 @@ Future<bool> confirmNotificationDisclosure(BuildContext context) => _show(
   context,
   key: const Key('notification-disclosure'),
   icon: Icons.notifications_active_outlined,
-  title: 'Arthiq reads payment notifications',
+  title: 'Arthik Sthiti reads payment notifications',
   points: const [
-    'Arthiq reads notifications, even when the app is closed, but only from '
+    'Arthik Sthiti reads notifications, even when the app is closed, but only from '
         'the payment and bank apps on its allow-list, and from email apps '
         'only when you turn one on and the sender is an approved bank.',
     'Notifications from all other apps are ignored without being read. Only '
@@ -111,9 +111,9 @@ Future<bool> confirmEmailDisclosure(BuildContext context) => _show(
   context,
   key: const Key('email-disclosure'),
   icon: Icons.mail_outline,
-  title: 'Arthiq reads bank email alerts',
+  title: 'Arthik Sthiti reads bank email alerts',
   points: const [
-    'Arthiq reads the text of email notifications, but only when the sender '
+    'Arthik Sthiti reads the text of email notifications, but only when the sender '
         'address is on your list of approved banks. Other emails, including '
         'personal and promotional ones, are ignored without being read.',
     'It never opens your inbox and never asks for your email account or '

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/theme.dart';
 
-/// Full-screen brand splash: the Arthiq mark and wordmark on cream. It starts
+/// Full-screen brand splash: the Arthik Sthiti mark and wordmark on cream. It starts
 /// from the same logo as the native Android splash, then animates in.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -58,7 +58,7 @@ class _SplashPageState extends State<SplashPage>
                 child: Transform.translate(
                   offset: Offset(0, 14 * (1 - _word.value)),
                   child: const Text(
-                    'Arthiq',
+                    'Arthik Sthiti',
                     style: TextStyle(
                       color: forest,
                       fontSize: 34,
